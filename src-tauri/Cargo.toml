@@ -1,0 +1,23 @@
+[package]
+name = "datasolutions-it-tools"
+version = "1.0.0"
+description = "DataSolutions IT Tools — Suite de herramientas de red y diagnóstico"
+authors = ["DataSolutions <info@datasolutions.ar>"]
+license = "GPL-3.0-only"
+repository = "https://github.com/mdiazlar-debug/DataSolutions-IT-Tools"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "datasolutions_it_tools_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+tokio = { version = "1", features = ["time"] }

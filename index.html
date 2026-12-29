@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DataSolutions IT Tools v1.0.0</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="bg-[#08101E] text-slate-100 antialiased selection:bg-teal-500/30 selection:text-teal-200 overflow-hidden">
+    <div id="app" class="flex flex-col h-screen w-screen">
+      <!-- HEADER -->
+      <header class="shrink-0 bg-[#0D1829]/95 border-b border-slate-800/80 px-5 py-2 flex items-center justify-between gap-4 backdrop-blur">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-[#0E2849] to-[#0B172A] border border-teal-500/30 p-1 flex items-center justify-center shadow-lg shadow-teal-950/40 shrink-0">
+            <img src="/logo.png" alt="DataSolutions" class="w-full h-full object-contain" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm font-semibold tracking-tight text-white truncate">
+                DataSolutions <span class="text-teal-400 font-medium">IT Tools</span>
+              </h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                v1.0.0
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 truncate">Suite de red y diagnóstico técnico · datasolutions.ar</p>
+          </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="flex items-center gap-1 bg-[#08101E] p-1 rounded-xl border border-slate-800/80" aria-label="Módulos">
+          <button
+            type="button"
+            data-tab="network"
+            class="tab-btn active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+          >
+            <i data-lucide="network" class="w-3.5 h-3.5"></i>
+            <span>Config. Red</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="ip-scanner"
+            class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+          >
+            <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+            <span>IP Scanner</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">v1.1</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="wifi-scanner"
+            class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+          >
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <span>Wi-Fi Scanner</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">v1.2</span>
+          </button>
+
+          <button
+            type="button"
+            data-tab="ping"
+            class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+          >
+            <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+            <span>Ping</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">v1.3</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- MAIN WORKSPACE -->
+      <main class="flex-1 overflow-y-auto px-5 py-3">
+        <div class="max-w-5xl mx-auto">
+          <!-- TAB 1: CONFIG. RED -->
+          <section id="panel-network" class="tab-panel space-y-3">
+            <!-- Adapter Selection Card -->
+            <div class="bg-[#0F1B2E] border border-slate-800/90 rounded-2xl p-4 shadow-xl shadow-black/20">
+              <div class="flex items-center justify-between gap-3 mb-2.5">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400">
+                    <i data-lucide="cable" class="w-3.5 h-3.5"></i>
+                  </div>
+                  <div class="flex items-baseline gap-2">
+                    <h2 class="text-sm font-semibold text-white">Adaptador de red activo</h2>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">· Solo interfaces físicas Ethernet y Wi-Fi conectadas</span>
+                  </div>
+                </div>
+
+                <button
+                  id="btn-refresh-adapters"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+                >
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="refresh-icon"></i>
+                  <span>Actualizar</span>
+                </button>
+              </div>
+
+              <div id="adapter-loading" class="hidden py-3 text-center text-xs text-slate-400">
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-teal-400"></i>
+                  Detectando adaptadores de red físicos...
+                </span>
+              </div>
+
+              <div id="adapter-empty" class="hidden py-3 px-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-center gap-2.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 text-amber-400"></i>
+                <div>
+                  <span class="font-medium">No se detectaron adaptadores físicos conectados.</span>
+                  <span class="text-amber-300/80 ml-1">Conectá un cable Ethernet o Wi-Fi y presioná Actualizar.</span>
+                </div>
+              </div>
+
+              <div id="adapter-content" class="space-y-2.5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="adapter-list"></div>
+
+                <!-- Selected Adapter Metadata -->
+                <div id="adapter-meta" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+                  <div class="bg-[#091220] rounded-lg px-2.5 py-1.5 border border-slate-800/70">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 leading-tight">Estado actual</span>
+                    <span id="meta-mode" class="font-medium text-teal-300 text-xs">—</span>
+                  </div>
+                  <div class="bg-[#091220] rounded-lg px-2.5 py-1.5 border border-slate-800/70">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 leading-tight">Máscara</span>
+                    <span id="meta-mask" class="font-mono text-slate-200 text-xs">—</span>
+                  </div>
+                  <div class="bg-[#091220] rounded-lg px-2.5 py-1.5 border border-slate-800/70">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 leading-tight">DNS actual</span>
+                    <span id="meta-dns" class="font-mono text-slate-200 text-xs truncate block">—</span>
+                  </div>
+                  <div class="bg-[#091220] rounded-lg px-2.5 py-1.5 border border-slate-800/70">
+                    <span class="block text-[10px] uppercase tracking-wider text-slate-500 leading-tight">MAC</span>
+                    <span id="meta-mac" class="font-mono text-slate-300 text-xs truncate block">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configuration Card -->
+            <form id="network-form" class="bg-[#0F1B2E] border border-slate-800/90 rounded-2xl p-4 shadow-xl shadow-black/20 space-y-3">
+              <!-- Mode Selector -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2">
+                  <h2 class="text-sm font-semibold text-white">Modo de direccionamiento IPv4</h2>
+                  <span class="text-[11px] text-slate-400 hidden sm:inline">· Asignación automática o IP fija</span>
+                </div>
+
+                <div class="inline-flex bg-[#08101E] p-1 rounded-xl border border-slate-800 shrink-0">
+                  <button
+                    type="button"
+                    id="mode-dhcp"
+                    class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>DHCP</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="mode-static"
+                    class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+                    <span>IP Fija</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- DHCP Info -->
+              <div id="dhcp-section" class="rounded-xl bg-teal-500/8 border border-teal-500/20 px-3.5 py-3 flex items-start gap-2.5">
+                <i data-lucide="info" class="w-4 h-4 text-teal-400 shrink-0 mt-0.5"></i>
+                <div class="text-xs text-slate-300 leading-relaxed">
+                  El adaptador solicitará automáticamente la <strong class="text-white">dirección IP, máscara, puerta de enlace y servidores DNS</strong> al router o servidor DHCP de la red.
+                </div>
+              </div>
+
+              <!-- Static IP Section -->
+              <div id="static-section" class="hidden space-y-3">
+                <!-- Quick Presets -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400 mr-1">
+                    Presets rápidos:
+                  </span>
+                  <button
+                    type="button"
+                    class="preset-btn"
+                    data-ip="192.168.1.100"
+                    data-mask="255.255.255.0"
+                    data-gw="192.168.1.1"
+                  >
+                    <i data-lucide="zap" class="w-3 h-3 text-teal-400"></i>
+                    <span class="font-mono">192.168.1.100</span>
+                    <span class="text-slate-400 font-normal">Hikvision / Routers</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="preset-btn"
+                    data-ip="192.168.0.100"
+                    data-mask="255.255.255.0"
+                    data-gw="192.168.0.1"
+                  >
+                    <i data-lucide="zap" class="w-3 h-3 text-sky-400"></i>
+                    <span class="font-mono">192.168.0.100</span>
+                    <span class="text-slate-400 font-normal">Red estándar</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="preset-btn"
+                    data-ip="192.168.88.100"
+                    data-mask="255.255.255.0"
+                    data-gw="192.168.88.1"
+                  >
+                    <i data-lucide="zap" class="w-3 h-3 text-indigo-400"></i>
+                    <span class="font-mono">192.168.88.100</span>
+                    <span class="text-slate-400 font-normal">MikroTik</span>
+                  </button>
+                </div>
+
+                <!-- 4-block IP + Subnet + Gateway -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                  <!-- IP 4 Blocks -->
+                  <div class="md:col-span-5">
+                    <div class="flex items-center justify-between mb-1">
+                      <label class="text-xs font-medium text-slate-300">
+                        Dirección IP <span class="text-teal-400">*</span>
+                      </label>
+                      <span class="text-[10px] text-slate-500">Salto con 3 dígitos o <kbd class="px-1 bg-slate-800 rounded text-slate-300">.</kbd></span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <input type="text" inputmode="numeric" maxlength="3" data-octet="0" id="ip-0" placeholder="192" class="octet-input" autocomplete="off" />
+                      <span class="text-slate-500 font-bold text-sm select-none">.</span>
+                      <input type="text" inputmode="numeric" maxlength="3" data-octet="1" id="ip-1" placeholder="168" class="octet-input" autocomplete="off" />
+                      <span class="text-slate-500 font-bold text-sm select-none">.</span>
+                      <input type="text" inputmode="numeric" maxlength="3" data-octet="2" id="ip-2" placeholder="1" class="octet-input" autocomplete="off" />
+                      <span class="text-slate-500 font-bold text-sm select-none">.</span>
+                      <input type="text" inputmode="numeric" maxlength="3" data-octet="3" id="ip-3" placeholder="100" class="octet-input" autocomplete="off" />
+                    </div>
+                  </div>
+
+                  <!-- Subnet Mask -->
+                  <div class="md:col-span-3">
+                    <label for="input-mask" class="block text-xs font-medium text-slate-300 mb-1">
+                      Máscara de subred
+                    </label>
+                    <input
+                      id="input-mask"
+                      type="text"
+                      value="255.255.255.0"
+                      placeholder="255.255.255.0"
+                      class="field-input font-mono"
+                      autocomplete="off"
+                    />
+                  </div>
+
+                  <!-- Gateway -->
+                  <div class="md:col-span-4">
+                    <div class="flex items-center justify-between mb-1">
+                      <label for="input-gateway" class="text-xs font-medium text-slate-300">
+                        Gateway (Puerta de enlace)
+                      </label>
+                      <button
+                        type="button"
+                        id="btn-auto-gw"
+                        class="text-[11px] text-teal-400 hover:text-teal-300 transition cursor-pointer"
+                        title="Completar automáticamente con los primeros 3 bloques + .1"
+                      >
+                        Auto .1
+                      </button>
+                    </div>
+                    <input
+                      id="input-gateway"
+                      type="text"
+                      placeholder="192.168.1.1"
+                      class="field-input font-mono"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <!-- DNS Optional -->
+                <div class="pt-2.5 border-t border-slate-800/80">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label class="text-xs font-medium text-slate-300">
+                      Servidores DNS <span class="text-slate-500 font-normal">(opcional — vacío = automático)</span>
+                    </label>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        id="btn-dns-public"
+                        class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition cursor-pointer"
+                      >
+                        Usar 8.8.8.8 / 1.1.1.1
+                      </button>
+                      <button
+                        type="button"
+                        id="btn-dns-clear"
+                        class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+                      >
+                        Automático
+                      </button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
+                      id="input-dns1"
+                      type="text"
+                      placeholder="DNS Primario (ej. 8.8.8.8)"
+                      class="field-input font-mono"
+                      autocomplete="off"
+                    />
+                    <input
+                      id="input-dns2"
+                      type="text"
+                      placeholder="DNS Secundario (ej. 1.1.1.1)"
+                      class="field-input font-mono"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Feedback Banner -->
+              <div id="feedback-banner" class="hidden rounded-xl px-3.5 py-2 text-xs flex items-start gap-2">
+                <span id="feedback-icon" class="shrink-0 mt-0.5"></span>
+                <span id="feedback-text" class="leading-snug"></span>
+              </div>
+
+              <!-- Submit Row -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-800/80">
+                <p class="text-[11px] text-slate-400 flex items-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-teal-400 shrink-0"></i>
+                  <span>Al aplicar, el sistema solicitará permisos de administrador solo para este cambio.</span>
+                </p>
+
+                <button
+                  id="btn-apply"
+                  type="submit"
+                  class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-slate-950 shadow-lg shadow-teal-950/50 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                >
+                  <i data-lucide="check-circle-2" class="w-4 h-4" id="apply-icon"></i>
+                  <span id="apply-label">Aplicar configuración</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- TAB 2: IP SCANNER (v1.1) -->
+          <section id="panel-ip-scanner" class="tab-panel hidden">
+            <div class="coming-soon-card">
+              <div class="w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 mx-auto mb-4">
+                <i data-lucide="radar" class="w-7 h-7"></i>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium bg-teal-500/15 text-teal-300 border border-teal-500/30 mb-3">
+                Próximamente en v1.1
+              </span>
+              <h2 class="text-xl font-semibold text-white mb-2">IP Scanner de Red Local</h2>
+              <p class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+                Descubrimiento rápido de dispositivos en la subred activa con detección de dirección IP, MAC, fabricante (OUI), puertos abiertos frecuentes y acceso directo HTTP/HTTPS.
+              </p>
+            </div>
+          </section>
+
+          <!-- TAB 3: WI-FI SCANNER (v1.2) -->
+          <section id="panel-wifi-scanner" class="tab-panel hidden">
+            <div class="coming-soon-card">
+              <div class="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 mx-auto mb-4">
+                <i data-lucide="wifi" class="w-7 h-7"></i>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">
+                Próximamente en v1.2
+              </span>
+              <h2 class="text-xl font-semibold text-white mb-2">Wi-Fi Scanner y Canales</h2>
+              <p class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+                Análisis de redes inalámbricas en bandas 2.4 GHz y 5 GHz, potencia de señal (RSSI), congestión de canales, BSSID y seguridad para optimizar instalaciones Wi-Fi.
+              </p>
+            </div>
+          </section>
+
+          <!-- TAB 4: PING (v1.3) -->
+          <section id="panel-ping" class="tab-panel hidden">
+            <div class="coming-soon-card">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mx-auto mb-4">
+                <i data-lucide="activity" class="w-7 h-7"></i>
+              </div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-3">
+                Próximamente en v1.3
+              </span>
+              <h2 class="text-xl font-semibold text-white mb-2">Monitor Ping y Latencia</h2>
+              <p class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+                Ping continuo multipunto con gráfico de latencia en tiempo real, cálculo de jitter, pérdida de paquetes y exportación rápida de reportes para soporte técnico.
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- FIXED BOTTOM DIAGNOSTIC BAR -->
+      <footer class="shrink-0 bg-[#0B1424] border-t border-slate-800/90 px-5 pt-2 pb-1.5 space-y-1.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-teal-400" id="diag-status-dot"></span>
+              <span class="text-slate-400">IP Local:</span>
+              <span id="diag-local-ip" class="font-mono font-medium text-white">—</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">Gateway:</span>
+              <span id="diag-gateway" class="font-mono font-medium text-slate-200">—</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400">IP Pública:</span>
+              <span id="diag-public-ip" class="font-mono font-medium text-teal-300">Consultando...</span>
+              <button
+                id="btn-refresh-public-ip"
+                type="button"
+                class="text-slate-500 hover:text-teal-300 transition cursor-pointer"
+                title="Volver a consultar IP pública"
+              >
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+
+          <button
+            id="btn-copy-diag"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+          >
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-teal-400" id="copy-icon"></i>
+            <span id="copy-label">Copiar diagnóstico</span>
+          </button>
+        </div>
+
+        <div class="pt-1.5 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Desarrollado por DataSolutions · datasolutions.ar (GPL-3.0)</span>
+          <span class="font-mono text-slate-600">v1.0.0</span>
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

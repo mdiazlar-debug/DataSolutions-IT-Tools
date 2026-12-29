@@ -1,0 +1,71 @@
+# DataSolutions IT Tools
+
+Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, desarrollada con **Tauri 2.0** (Rust + HTML/Tailwind CSS/Lucide) por **DataSolutions** ([datasolutions.ar](https://datasolutions.ar)).
+
+---
+
+## Características de la v1.0.0
+
+- **Configuración de Red (Config. Red):**
+  - Detección automática de adaptadores de red **físicos y activos** (Ethernet y Wi-Fi), filtrando interfaces virtuales (Loopback, vEthernet, WSL, Docker, Hyper-V, etc.) y adaptadores desconectados.
+  - Cambio rápido entre **DHCP** e **IP Fija**, detectando el estado actual del adaptador seleccionado.
+  - Entrada de dirección IP en **4 bloques independientes** con salto automático al escribir 3 dígitos o pulsar `.`, validación `0–255` y soporte para pegar una IP completa.
+  - Máscara de subred por defecto `255.255.255.0` (editable) y **Gateway autocompletado** con los primeros 3 bloques + `.1`.
+  - Configuración opcional de **DNS** con botón rápido para `8.8.8.8` / `1.1.1.1` o modo automático.
+  - **Presets rápidos de 1 clic** para redes frecuentes (`192.168.1.100` Hikvision/routers, `192.168.0.100` estándar y `192.168.88.100` MikroTik).
+- **Barra inferior fija de diagnóstico:**
+  - Muestra en todo momento la **IP local**, **Gateway** e **IP pública** (consultada en segundo plano sin bloquear la interfaz) junto al botón **Copiar diagnóstico**.
+- **Elevación de privilegios bajo demanda (multiplataforma):**
+  - **Windows:** solicita elevación UAC (`runas`) al aplicar cambios mediante `netsh` sin necesidad de abrir siempre la aplicación como administrador.
+  - **Linux:** aplica cambios con `nmcli` (NetworkManager) mediante `pkexec`.
+  - **macOS:** aplica cambios con `networksetup` mediante `osascript` (`with administrator privileges`).
+
+---
+
+## Hoja de ruta
+
+| Módulo | Versión | Estado |
+| --- | :---: | --- |
+| **Config. Red** | `v1.0` | Disponible |
+| **IP Scanner** | `v1.1` | Próximamente |
+| **Wi-Fi Scanner** | `v1.2` | Próximamente |
+| **Ping** | `v1.3` | Próximamente |
+
+---
+
+## Desarrollo local
+
+### Requisitos previos
+- [Node.js](https://nodejs.org/) (v20 o superior)
+- [Rust](https://www.rust-lang.org/) (v1.77.2 o superior)
+- Dependencias de sistema de [Tauri 2.0](https://v2.tauri.app/start/prerequisites/)
+
+### Comandos
+
+```bash
+# Instalar dependencias del frontend
+npm install
+
+# Ejecutar en modo desarrollo
+npm run tauri dev
+
+# Compilar paquete de producción
+npm run tauri build
+```
+
+---
+
+## Compilación y lanzamientos automáticos
+
+El repositorio incluye un flujo de **GitHub Actions** (`.github/workflows/release.yml`) que compila y publica automáticamente al crear un tag `v*` (por ejemplo, `git tag v1.0.0 && git push origin v1.0.0`):
+
+- **Windows:** Instalador NSIS (`.exe`) + versión portable (`.zip`)
+- **Linux:** `.deb` y `.AppImage`
+- **macOS:** `.dmg`
+
+---
+
+## Autoría y Licencia
+
+Desarrollado por **DataSolutions** — [https://datasolutions.ar](https://datasolutions.ar)  
+Distribuido bajo licencia [GNU General Public License v3.0 (GPL-3.0)](LICENSE) — © 2026 DataSolutions.
