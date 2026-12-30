@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DataSolutions IT Tools v1.0.0</title>
+    <title>DataSolutions IT Tools v1.2.0</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="bg-[#08101E] text-slate-100 antialiased selection:bg-teal-500/30 selection:text-teal-200 overflow-hidden">
@@ -20,7 +20,7 @@
                 DataSolutions <span class="text-teal-400 font-medium">IT Tools</span>
               </h1>
               <span class="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30">
-                v1.0.0
+                v1.2.0
               </span>
             </div>
             <p class="text-[11px] text-slate-400 truncate">Suite de red y diagnóstico técnico · datasolutions.ar</p>
@@ -41,21 +41,19 @@
           <button
             type="button"
             data-tab="ip-scanner"
-            class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+            class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
           >
             <i data-lucide="radar" class="w-3.5 h-3.5"></i>
             <span>IP Scanner</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">v1.1</span>
           </button>
 
           <button
             type="button"
             data-tab="wifi-scanner"
-            class="tab-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
+            class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer"
           >
             <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
             <span>Wi-Fi Scanner</span>
-            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono">v1.2</span>
           </button>
 
           <button
@@ -71,8 +69,8 @@
       </header>
 
       <!-- MAIN WORKSPACE -->
-      <main class="flex-1 overflow-y-auto px-5 py-3">
-        <div class="max-w-5xl mx-auto">
+      <main class="flex-1 min-h-0 overflow-y-auto px-5 py-3">
+        <div class="max-w-5xl mx-auto h-full">
           <!-- TAB 1: CONFIG. RED -->
           <section id="panel-network" class="tab-panel space-y-3">
             <!-- Adapter Selection Card -->
@@ -345,35 +343,258 @@
             </form>
           </section>
 
-          <!-- TAB 2: IP SCANNER (v1.1) -->
-          <section id="panel-ip-scanner" class="tab-panel hidden">
-            <div class="coming-soon-card">
-              <div class="w-14 h-14 rounded-2xl bg-teal-500/15 border border-teal-500/30 flex items-center justify-center text-teal-400 mx-auto mb-4">
-                <i data-lucide="radar" class="w-7 h-7"></i>
+          <!-- TAB 2: IP SCANNER -->
+          <section id="panel-ip-scanner" class="tab-panel hidden h-full flex flex-col gap-3">
+            <!-- Top Control Bar -->
+            <div class="shrink-0 bg-[#0F1B2E] border border-slate-800/90 rounded-2xl p-3.5 shadow-xl shadow-black/20 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Range Input -->
+                <div class="flex-1 min-w-[230px] flex items-center gap-1.5">
+                  <div class="relative flex-1">
+                    <i data-lucide="radar" class="w-3.5 h-3.5 text-teal-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                      id="scan-range"
+                      type="text"
+                      placeholder="192.168.1.0/24 o 192.168.1.1 - 192.168.1.254"
+                      class="field-input font-mono !pl-8 !pr-8"
+                      autocomplete="off"
+                    />
+                    <button
+                      id="btn-scan-reset-range"
+                      type="button"
+                      class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-teal-300 transition cursor-pointer"
+                      title="Usar subred del adaptador activo"
+                    >
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+
+                  <button
+                    id="btn-scan-toggle"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-slate-950 shadow-md shadow-teal-950/40 transition-all cursor-pointer shrink-0"
+                  >
+                    <i data-lucide="play" class="w-3.5 h-3.5" id="scan-toggle-icon"></i>
+                    <span id="scan-toggle-label">Escanear</span>
+                  </button>
+                </div>
+
+                <!-- Filter & CSV -->
+                <div class="flex items-center gap-2 flex-1 min-w-[220px] justify-end">
+                  <div class="relative flex-1 max-w-[260px]">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                      id="scan-filter"
+                      type="text"
+                      placeholder="Filtrar IP, MAC, fabricante, host..."
+                      class="field-input !pl-8 text-xs"
+                      autocomplete="off"
+                    />
+                  </div>
+
+                  <button
+                    id="btn-scan-export"
+                    type="button"
+                    disabled
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    title="Exportar tabla a CSV"
+                  >
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-teal-400"></i>
+                    <span>Exportar CSV</span>
+                  </button>
+                </div>
               </div>
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium bg-teal-500/15 text-teal-300 border border-teal-500/30 mb-3">
-                Próximamente en v1.1
-              </span>
-              <h2 class="text-xl font-semibold text-white mb-2">IP Scanner de Red Local</h2>
-              <p class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-                Descubrimiento rápido de dispositivos en la subred activa con detección de dirección IP, MAC, fabricante (OUI), puertos abiertos frecuentes y acceso directo HTTP/HTTPS.
-              </p>
+
+              <!-- Progress & Counter Row -->
+              <div class="flex items-center gap-3">
+                <div class="flex-1 h-2 rounded-full bg-[#08101E] border border-slate-800/80 overflow-hidden">
+                  <div
+                    id="scan-progress-bar"
+                    class="h-full w-0 bg-gradient-to-r from-teal-500 to-cyan-400 transition-all duration-200"
+                  ></div>
+                </div>
+                <span id="scan-status-text" class="text-[11px] text-slate-400 font-mono shrink-0">
+                  Listo para escanear
+                </span>
+                <span
+                  id="scan-found-badge"
+                  class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/30 shrink-0"
+                >
+                  0 activos
+                </span>
+              </div>
+
+              <!-- Scan Feedback Banner -->
+              <div id="scan-error-banner" class="hidden rounded-lg px-3 py-2 text-xs flex items-center gap-2">
+                <span id="scan-error-icon" class="shrink-0"></span>
+                <span id="scan-error-text" class="truncate"></span>
+              </div>
+            </div>
+
+            <!-- Results Table Card -->
+            <div class="flex-1 min-h-0 bg-[#0F1B2E] border border-slate-800/90 rounded-2xl shadow-xl shadow-black/20 flex flex-col overflow-hidden">
+              <div class="flex-1 overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="sticky top-0 z-10 bg-[#0B1526] border-b border-slate-800/90 text-[11px] uppercase tracking-wider text-slate-400">
+                    <tr>
+                      <th class="py-2.5 pl-4 pr-2 font-semibold">IP</th>
+                      <th class="py-2.5 px-2 font-semibold w-20">Latencia</th>
+                      <th class="py-2.5 px-2 font-semibold">Hostname</th>
+                      <th class="py-2.5 px-2 font-semibold">MAC</th>
+                      <th class="py-2.5 px-2 font-semibold">Fabricante</th>
+                      <th class="py-2.5 px-2 font-semibold">Puertos</th>
+                      <th class="py-2.5 pl-2 pr-4 font-semibold text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scan-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div id="scan-empty-state" class="py-14 px-6 text-center">
+                  <div class="w-11 h-11 rounded-xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-400 mx-auto mb-3">
+                    <i data-lucide="radar" class="w-5 h-5"></i>
+                  </div>
+                  <p id="scan-empty-title" class="text-sm font-medium text-slate-200">
+                    Presioná Escanear para descubrir equipos en la red local
+                  </p>
+                  <p id="scan-empty-subtitle" class="text-xs text-slate-500 mt-1">
+                    Detecta dispositivos por ARP (Capa 2), ICMP y puertos TCP (80, 443, 22, 554, 8000, 8081, 8291, 3389, 445) con MAC, Hostname y OUI.
+                  </p>
+                </div>
+              </div>
             </div>
           </section>
 
-          <!-- TAB 3: WI-FI SCANNER (v1.2) -->
-          <section id="panel-wifi-scanner" class="tab-panel hidden">
-            <div class="coming-soon-card">
-              <div class="w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 mx-auto mb-4">
-                <i data-lucide="wifi" class="w-7 h-7"></i>
+          <!-- TAB 3: WI-FI SCANNER -->
+          <section id="panel-wifi-scanner" class="tab-panel hidden h-full flex flex-col gap-2.5">
+            <!-- Top Control Bar -->
+            <div class="shrink-0 bg-[#0F1B2E] border border-slate-800/90 rounded-2xl p-3.5 shadow-xl shadow-black/20 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Left: Scan + Auto-refresh + Band Filter -->
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    id="btn-wifi-scan"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-slate-950 shadow-md shadow-teal-950/40 transition-all cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="wifi-scan-icon"></i>
+                    <span id="wifi-scan-label">Escanear</span>
+                  </button>
+
+                  <label class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#08101E] border border-slate-800 text-xs text-slate-300 cursor-pointer select-none">
+                    <input id="wifi-autorefresh" type="checkbox" class="accent-teal-500 w-3.5 h-3.5 cursor-pointer" />
+                    <span>Auto (5s)</span>
+                  </label>
+
+                  <!-- Band Filter Pills -->
+                  <div class="inline-flex bg-[#08101E] p-0.5 rounded-xl border border-slate-800">
+                    <button type="button" data-wifi-band="all" class="wifi-band-btn active px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+                      Todas
+                    </button>
+                    <button type="button" data-wifi-band="2.4 GHz" class="wifi-band-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+                      2.4 GHz
+                    </button>
+                    <button type="button" data-wifi-band="5 GHz" class="wifi-band-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer">
+                      5 GHz
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Right: Search + CSV -->
+                <div class="flex items-center gap-2 flex-1 min-w-[220px] justify-end">
+                  <div class="relative flex-1 max-w-[240px]">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                      id="wifi-filter"
+                      type="text"
+                      placeholder="Filtrar SSID, BSSID, fabricante..."
+                      class="field-input !pl-8 text-xs"
+                      autocomplete="off"
+                    />
+                  </div>
+
+                  <button
+                    id="btn-wifi-export"
+                    type="button"
+                    disabled
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                    title="Exportar redes Wi-Fi a CSV"
+                  >
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-teal-400"></i>
+                    <span>Exportar CSV</span>
+                  </button>
+                </div>
               </div>
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-3">
-                Próximamente en v1.2
-              </span>
-              <h2 class="text-xl font-semibold text-white mb-2">Wi-Fi Scanner y Canales</h2>
-              <p class="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
-                Análisis de redes inalámbricas en bandas 2.4 GHz y 5 GHz, potencia de señal (RSSI), congestión de canales, BSSID y seguridad para optimizar instalaciones Wi-Fi.
-              </p>
+
+              <!-- Compact Channel Congestion Summary -->
+              <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                    Congestión 2.4 GHz:
+                  </span>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#08101E] border border-slate-800/80">
+                    <span class="font-mono text-[11px] text-slate-400">Ch 1</span>
+                    <span id="wifi-ch1-count" class="font-mono text-xs font-semibold text-slate-200">0</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#08101E] border border-slate-800/80">
+                    <span class="font-mono text-[11px] text-slate-400">Ch 6</span>
+                    <span id="wifi-ch6-count" class="font-mono text-xs font-semibold text-slate-200">0</span>
+                  </div>
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#08101E] border border-slate-800/80">
+                    <span class="font-mono text-[11px] text-slate-400">Ch 11</span>
+                    <span id="wifi-ch11-count" class="font-mono text-xs font-semibold text-slate-200">0</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <div id="wifi-best-channel" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 text-[11px] font-medium">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i>
+                    <span>Sugerido 2.4 GHz: <strong id="wifi-best-ch-val" class="font-mono">—</strong></span>
+                  </div>
+                  <span id="wifi-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                    0 redes
+                  </span>
+                </div>
+              </div>
+
+              <!-- Wi-Fi Feedback Banner -->
+              <div id="wifi-feedback-banner" class="hidden rounded-lg px-3 py-2 text-xs flex items-center gap-2">
+                <span id="wifi-feedback-icon" class="shrink-0"></span>
+                <span id="wifi-feedback-text" class="truncate"></span>
+              </div>
+            </div>
+
+            <!-- Wi-Fi Results Table -->
+            <div class="flex-1 min-h-0 bg-[#0F1B2E] border border-slate-800/90 rounded-2xl shadow-xl shadow-black/20 flex flex-col overflow-hidden">
+              <div class="flex-1 overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead class="sticky top-0 z-10 bg-[#0B1526] border-b border-slate-800/90 text-[11px] uppercase tracking-wider text-slate-400">
+                    <tr>
+                      <th class="py-2.5 pl-4 pr-2 font-semibold">SSID</th>
+                      <th class="py-2.5 px-2 font-semibold w-40">Señal</th>
+                      <th class="py-2.5 px-2 font-semibold w-32">Canal / Banda</th>
+                      <th class="py-2.5 px-2 font-semibold w-28">Seguridad</th>
+                      <th class="py-2.5 px-2 font-semibold">BSSID (MAC)</th>
+                      <th class="py-2.5 px-2 font-semibold">Fabricante</th>
+                      <th class="py-2.5 pl-2 pr-4 font-semibold text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wifi-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
+                </table>
+
+                <!-- Empty State -->
+                <div id="wifi-empty-state" class="py-14 px-6 text-center">
+                  <div class="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-400 mx-auto mb-3">
+                    <i data-lucide="wifi" class="w-5 h-5"></i>
+                  </div>
+                  <p id="wifi-empty-title" class="text-sm font-medium text-slate-200">
+                    Presioná Escanear para analizar las redes Wi-Fi cercanas
+                  </p>
+                  <p id="wifi-empty-subtitle" class="text-xs text-slate-500 mt-1">
+                    Muestra potencia (%, dBm), banda 2.4/5 GHz, congestión de canales, seguridad, BSSID y fabricante (OUI).
+                  </p>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -436,7 +657,7 @@
 
         <div class="pt-1.5 border-t border-slate-800/60 flex items-center justify-between text-[11px] text-slate-500">
           <span>Desarrollado por DataSolutions · datasolutions.ar (GPL-3.0)</span>
-          <span class="font-mono text-slate-600">v1.0.0</span>
+          <span class="font-mono text-slate-600">v1.2.0</span>
         </div>
       </footer>
     </div>

@@ -4,8 +4,17 @@ Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, 
 
 ---
 
-## Características de la v1.0.0
+## Características de la v1.2.0
 
+- **Wi-Fi Scanner y Análisis de Canales (Nuevo en v1.2.0):**
+  - Detección multiplataforma de redes inalámbricas (`netsh wlan` en Windows, `nmcli` en Linux, `system_profiler` en macOS) con soporte de auto-refresco cada 5 segundos.
+  - Visualización de señal en porcentaje y dBm aproximados, banda (`2.4 GHz` / `5 GHz`), canal, tipo de seguridad (WPA3/WPA2/WEP/Abierta), BSSID y fabricante (OUI offline con ~40.500 prefijos IEEE).
+  - Panel de congestión de canales (canales 1, 6 y 11 en 2.4 GHz) con sugerencia automática del canal menos congestionado, filtro por banda/texto y exportación nativa a CSV.
+- **IP Scanner de Red Local:**
+  - Escaneo concurrente ultrarrápido de rangos CIDR (`192.168.1.0/24`) o intervalos (`192.168.1.1 - 192.168.1.254`) autocompletados desde el adaptador activo.
+  - Detección combinada mediante ICMP (ping) y sondeo TCP rápido en puertos frecuentes de IT y CCTV (`80, 443, 22, 554, 8000, 8291, 3389, 445`) para descubrir equipos que bloquean ping.
+  - Lectura de tabla ARP multiplataforma (MAC), resolución de Hostname (reverse DNS no bloqueante) e identificación offline de fabricante (OUI: Hikvision, Dahua, MikroTik, Ubiquiti, TP-Link, Cisco, Apple, Raspberry Pi, etc.).
+  - Buscador/filtro instantáneo, exportación a CSV y acciones rápidas por fila (copiar IP/MAC y abrir interfaz web `http://` / `https://`).
 - **Configuración de Red (Config. Red):**
   - Detección automática de adaptadores de red **físicos y activos** (Ethernet y Wi-Fi), filtrando interfaces virtuales (Loopback, vEthernet, WSL, Docker, Hyper-V, etc.) y adaptadores desconectados.
   - Cambio rápido entre **DHCP** e **IP Fija**, detectando el estado actual del adaptador seleccionado.
@@ -27,8 +36,8 @@ Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, 
 | Módulo | Versión | Estado |
 | --- | :---: | --- |
 | **Config. Red** | `v1.0` | Disponible |
-| **IP Scanner** | `v1.1` | Próximamente |
-| **Wi-Fi Scanner** | `v1.2` | Próximamente |
+| **IP Scanner** | `v1.1` | Disponible |
+| **Wi-Fi Scanner** | `v1.2` | Disponible |
 | **Ping** | `v1.3` | Próximamente |
 
 ---
