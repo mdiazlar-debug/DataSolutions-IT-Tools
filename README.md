@@ -4,9 +4,19 @@ Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, 
 
 ---
 
-## Características de la v1.2.0
+## Características de la v1.4.0
 
-- **Wi-Fi Scanner y Análisis de Canales (Nuevo en v1.2.0):**
+- **Puertos / CCTV y Descubrimiento ONVIF (Nuevo en v1.4.0):**
+  - Escáner TCP concurrente por perfiles (**CCTV / Cámaras**, **IT / Redes** y **Personalizado** con rangos) con identificación de servicio/marca probable (Hikvision, Dahua, XMEye, RTSP, ONVIF, MikroTik, RDP, VNC, Web).
+  - Descubrimiento automático de cámaras IP y NVRs compatibles con **ONVIF (WS-Discovery multicast `239.255.255.250:3702`)** con extracción de IP, puerto, XAddr y fabricante/modelo.
+  - Botón directo **Abrir login Web** (`http://` / `https://`) tanto desde el escáner de puertos como desde la lista de cámaras ONVIF, más exportación a CSV.
+- **Perfiles de IP guardados en Config. Red (Nuevo en v1.4.0):**
+  - Guardá configuraciones personalizadas de IP fija (IP, Máscara, Gateway, DNS) con nombre propio, cargalas en 1 clic y mantenelas persistidas localmente entre reinicios.
+- **Monitor Ping y Latencia:**
+  - Ping continuo o por cantidad fija (`4`, `10`, `50` paquetes) con intervalo configurable (`1s`, `2s`, `5s`) y presets rápidos (Gateway actual, `8.8.8.8`, `1.1.1.1`).
+  - Métricas en vivo: latencia actual, Mín / Prom / Máx, **Jitter (ms)** y porcentaje de **pérdida de paquetes** (`Enviados / Recibidos / Perdidos`).
+  - Gráfico SVG en tiempo real de los últimos 60 paquetes con indicadores rojos de pérdida/timeout, tabla de registro coloreada por estabilidad y exportación nativa a CSV.
+- **Wi-Fi Scanner y Análisis de Canales:**
   - Detección multiplataforma de redes inalámbricas (`netsh wlan` en Windows, `nmcli` en Linux, `system_profiler` en macOS) con soporte de auto-refresco cada 5 segundos.
   - Visualización de señal en porcentaje y dBm aproximados, banda (`2.4 GHz` / `5 GHz`), canal, tipo de seguridad (WPA3/WPA2/WEP/Abierta), BSSID y fabricante (OUI offline con ~40.500 prefijos IEEE).
   - Panel de congestión de canales (canales 1, 6 y 11 en 2.4 GHz) con sugerencia automática del canal menos congestionado, filtro por banda/texto y exportación nativa a CSV.
@@ -35,10 +45,11 @@ Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, 
 
 | Módulo | Versión | Estado |
 | --- | :---: | --- |
-| **Config. Red** | `v1.0` | Disponible |
+| **Config. Red** | `v1.0` | Disponible (con Perfiles guardados en v1.4) |
 | **IP Scanner** | `v1.1` | Disponible |
 | **Wi-Fi Scanner** | `v1.2` | Disponible |
-| **Ping** | `v1.3` | Próximamente |
+| **Ping** | `v1.3` | Disponible |
+| **Puertos / CCTV** | `v1.4` | Disponible |
 
 ---
 

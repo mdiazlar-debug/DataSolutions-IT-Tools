@@ -1,12 +1,29 @@
+mod cctv;
 mod network;
 mod oui;
+mod ping;
 mod scanner;
 mod wifi;
 
+use cctv::{CctvDevice, PortScanReport};
 use network::{ApplyNetworkRequest, ApplyNetworkResponse, NetworkAdapter, PublicIpInfo};
+use ping::PingState;
 use scanner::{ScanStarted, ScanState};
-use tauri::{AppHandle, State};
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager, State};
 use wifi::WifiNetwork;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct IpProfile {
+    id: String,
+    name: String,
+    ip_address: String,
+    subnet_mask: String,
+    gateway: String,
+    dns_primary: String,
+    dns_secondary: String,
+}
 
 #[tauri::command]
 async fn list_network_adapters() -> Result<Vec<NetworkAdapter>, String> {
@@ -118,10 +135,70 @@ async fn scan_wifi_networks() -> Result<Vec<WifiNetwork>, String> {
         .map_err(|e| format!("Error interno al escanear Wi-Fi: {e}"))?
 }
 
+#[tauri::command]
+fn start_ping(
+    app: AppHandle,
+    state: State<'_, PingState>,
+    target: String,
+    count: Option<u32>,
+    interval_ms: u64,
+) -> Result<(), String> {
+    ping::start_ping(app, &state, &target, count, interval_ms)
+}
+
+#[tauri::command]
+fn stop_ping(state: State<'_, PingState>) -> Result<(), String> {
+    ping::stop_ping(&state);
+    Ok(())
+}
+
+#[tauri::command]
+fn load_ip_profiles(app: AppHandle) -> Result<Vec<IpProfile>, String> {
+    let dir = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| format!("No se pudo obtener el directorio de configuración: {e}"))?;
+    let path = dir.join("ip_profiles.json");
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let raw = std::fs::read_to_string(&path)
+        .map_err(|e| format!("No se pudieron leer los perfiles guardados: {e}"))?;
+    let profiles: Vec<IpProfile> = serde_json::from_str(&raw).unwrap_or_default();
+    Ok(profiles)
+}
+
+#[tauri::command]
+fn save_ip_profiles(app: AppHandle, profiles: Vec<IpProfile>) -> Result<(), String> {
+    let dir = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| format!("No se pudo obtener el directorio de configuración: {e}"))?;
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("No se pudo crear el directorio de configuración: {e}"))?;
+    let path = dir.join("ip_profiles.json");
+    let json = serde_json::to_string_pretty(&profiles)
+        .map_err(|e| format!("Error al serializar perfiles: {e}"))?;
+    std::fs::write(&path, json)
+        .map_err(|e| format!("No se pudieron guardar los perfiles: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+async fn scan_host_ports(target: String, ports_spec: String) -> Result<PortScanReport, String> {
+    cctv::scan_host_ports(&target, &ports_spec).await
+}
+
+#[tauri::command]
+async fn discover_cctv_devices(include_subnet_sweep: bool) -> Result<Vec<CctvDevice>, String> {
+    cctv::discover_cctv_devices(include_subnet_sweep).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .manage(ScanState::default())
+        .manage(PingState::default())
         .invoke_handler(tauri::generate_handler![
             list_network_adapters,
             apply_network_config,
@@ -131,7 +208,13 @@ pub fn run() {
             stop_ip_scan,
             open_external_url,
             save_csv_file,
-            scan_wifi_networks
+            scan_wifi_networks,
+            start_ping,
+            stop_ping,
+            load_ip_profiles,
+            save_ip_profiles,
+            scan_host_ports,
+            discover_cctv_devices
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar DataSolutions IT Tools");

@@ -1,6 +1,6 @@
 [package]
 name = "datasolutions-it-tools"
-version = "1.2.0"
+version = "1.4.0"
 description = "DataSolutions IT Tools — Suite de herramientas de red y diagnóstico"
 authors = ["DataSolutions <info@datasolutions.ar>"]
 license = "GPL-3.0-only"

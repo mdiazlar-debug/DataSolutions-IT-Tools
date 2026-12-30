@@ -5,6 +5,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Cable,
+  Cctv,
   Check,
   CheckCircle2,
   Copy,
@@ -15,6 +16,7 @@ import {
   Loader2,
   Network,
   Play,
+  Plus,
   Radar,
   RefreshCw,
   RotateCcw,
@@ -23,6 +25,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Square,
+  Trash2,
   Wifi,
   Zap,
   createIcons,
@@ -33,6 +36,7 @@ const APP_ICONS = {
   AlertCircle,
   AlertTriangle,
   Cable,
+  Cctv,
   Check,
   CheckCircle2,
   Copy,
@@ -43,6 +47,7 @@ const APP_ICONS = {
   Loader2,
   Network,
   Play,
+  Plus,
   Radar,
   RefreshCw,
   RotateCcw,
@@ -51,6 +56,7 @@ const APP_ICONS = {
   SlidersHorizontal,
   Sparkles,
   Square,
+  Trash2,
   Wifi,
   Zap,
 };
@@ -84,6 +90,19 @@ const state = {
     hasRun: false,
     autoRefresh: false,
     timerId: null,
+  },
+  ping: {
+    running: false,
+    samples: [], // { seq, timeStr, target, resolvedIp, latencyMs, ttl, status }
+  },
+  profiles: [],
+  cctv: {
+    view: "discover", // "discover" | "ports"
+    scanningPorts: false,
+    discovering: false,
+    portReport: null,
+    devices: [],
+    openOnly: true,
   },
   activeTab: "network",
 };
@@ -126,6 +145,7 @@ const els = {
   feedbackBanner: document.getElementById("feedback-banner"),
   feedbackIcon: document.getElementById("feedback-icon"),
   feedbackText: document.getElementById("feedback-text"),
+  btnFeedbackClose: document.getElementById("btn-feedback-close"),
   btnApply: document.getElementById("btn-apply"),
   applyLabel: document.getElementById("apply-label"),
 
@@ -175,6 +195,74 @@ const els = {
   wifiEmptyState: document.getElementById("wifi-empty-state"),
   wifiEmptyTitle: document.getElementById("wifi-empty-title"),
   wifiEmptySubtitle: document.getElementById("wifi-empty-subtitle"),
+
+  // Ping Monitor
+  pingTarget: document.getElementById("ping-target"),
+  pingCount: document.getElementById("ping-count"),
+  pingInterval: document.getElementById("ping-interval"),
+  btnPingToggle: document.getElementById("btn-ping-toggle"),
+  btnPingClear: document.getElementById("btn-ping-clear"),
+  btnPingExport: document.getElementById("btn-ping-export"),
+  btnPingPresetGw: document.getElementById("btn-ping-preset-gw"),
+  pingPresetGwVal: document.getElementById("ping-preset-gw-val"),
+  pingPresetBtns: document.querySelectorAll(".ping-preset-btn"),
+  pingStatusPill: document.getElementById("ping-status-pill"),
+  pingFeedbackBanner: document.getElementById("ping-feedback-banner"),
+  pingFeedbackIcon: document.getElementById("ping-feedback-icon"),
+  pingFeedbackText: document.getElementById("ping-feedback-text"),
+  pingStatCurrent: document.getElementById("ping-stat-current"),
+  pingStatMinMax: document.getElementById("ping-stat-minmax"),
+  pingStatJitter: document.getElementById("ping-stat-jitter"),
+  pingStatLoss: document.getElementById("ping-stat-loss"),
+  pingStatCounts: document.getElementById("ping-stat-counts"),
+  pingChartSvg: document.getElementById("ping-chart-svg"),
+  pingLogScroll: document.getElementById("ping-log-scroll"),
+  pingTableBody: document.getElementById("ping-table-body"),
+  pingEmptyState: document.getElementById("ping-empty-state"),
+
+  // Saved IP Profiles (Config. Red)
+  selectSavedProfile: document.getElementById("select-saved-profile"),
+  btnProfileDelete: document.getElementById("btn-profile-delete"),
+  btnProfileNew: document.getElementById("btn-profile-new"),
+  profileSaveInline: document.getElementById("profile-save-inline"),
+  inputProfileName: document.getElementById("input-profile-name"),
+  btnProfileSaveConfirm: document.getElementById("btn-profile-save-confirm"),
+  btnProfileSaveCancel: document.getElementById("btn-profile-save-cancel"),
+
+  // Puertos / CCTV
+  btnCctvViewDiscover: document.getElementById("btn-cctv-view-discover"),
+  btnCctvViewPorts: document.getElementById("btn-cctv-view-ports"),
+  cctvDiscoverBadge: document.getElementById("cctv-discover-badge"),
+  cctvPortsBadge: document.getElementById("cctv-ports-badge"),
+  cctvSummaryText: document.getElementById("cctv-summary-text"),
+  btnCctvOpenWeb: document.getElementById("btn-cctv-open-web"),
+  btnCctvExport: document.getElementById("btn-cctv-export"),
+  cctvDiscoverControls: document.getElementById("cctv-discover-controls"),
+  btnCctvDiscover: document.getElementById("btn-cctv-discover"),
+  cctvDiscoverIcon: document.getElementById("cctv-discover-icon"),
+  cctvDiscoverLabel: document.getElementById("cctv-discover-label"),
+  cctvIncludeSweep: document.getElementById("cctv-include-sweep"),
+  cctvPortsControls: document.getElementById("cctv-ports-controls"),
+  cctvTarget: document.getElementById("cctv-target"),
+  cctvProfile: document.getElementById("cctv-profile"),
+  cctvCustomPorts: document.getElementById("cctv-custom-ports"),
+  btnCctvScan: document.getElementById("btn-cctv-scan"),
+  cctvScanIcon: document.getElementById("cctv-scan-icon"),
+  cctvScanLabel: document.getElementById("cctv-scan-label"),
+  cctvOpenOnly: document.getElementById("cctv-open-only"),
+  cctvFeedbackBanner: document.getElementById("cctv-feedback-banner"),
+  cctvFeedbackIcon: document.getElementById("cctv-feedback-icon"),
+  cctvFeedbackText: document.getElementById("cctv-feedback-text"),
+  cctvDiscoverView: document.getElementById("cctv-discover-view"),
+  cctvDiscoverBody: document.getElementById("cctv-discover-body"),
+  cctvDiscoverEmpty: document.getElementById("cctv-discover-empty"),
+  cctvDiscoverEmptyTitle: document.getElementById("cctv-discover-empty-title"),
+  cctvDiscoverEmptySub: document.getElementById("cctv-discover-empty-sub"),
+  cctvPortsView: document.getElementById("cctv-ports-view"),
+  cctvPortsBody: document.getElementById("cctv-ports-body"),
+  cctvPortsEmpty: document.getElementById("cctv-ports-empty"),
+  cctvPortsEmptyTitle: document.getElementById("cctv-ports-empty-title"),
+  cctvPortsEmptySub: document.getElementById("cctv-ports-empty-sub"),
 };
 
 function renderIcons() {
@@ -229,39 +317,56 @@ function autoFillGatewayFromOctets(force = false) {
 }
 
 // ============================================================================
-// Feedback UI
+// Feedback UI (Floating Toast)
 // ============================================================================
+let feedbackToastTimer = null;
+
 function showFeedback(type, message) {
+  if (feedbackToastTimer) {
+    clearTimeout(feedbackToastTimer);
+    feedbackToastTimer = null;
+  }
+
   els.feedbackBanner.classList.remove(
     "hidden",
-    "bg-emerald-500/12",
+    "bg-[#0B2A24]/95",
     "border",
-    "border-emerald-500/30",
+    "border-emerald-500/45",
     "text-emerald-200",
-    "bg-rose-500/12",
-    "border-rose-500/30",
+    "bg-[#2B1019]/95",
+    "border-rose-500/45",
     "text-rose-200",
-    "bg-sky-500/12",
-    "border-sky-500/30",
+    "bg-[#0D2136]/95",
+    "border-sky-500/45",
     "text-sky-200"
   );
 
   if (type === "success") {
-    els.feedbackBanner.classList.add("bg-emerald-500/12", "border", "border-emerald-500/30", "text-emerald-200");
+    els.feedbackBanner.classList.add("bg-[#0B2A24]/95", "border", "border-emerald-500/45", "text-emerald-200");
     els.feedbackIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>`;
   } else if (type === "error") {
-    els.feedbackBanner.classList.add("bg-rose-500/12", "border", "border-rose-500/30", "text-rose-200");
+    els.feedbackBanner.classList.add("bg-[#2B1019]/95", "border", "border-rose-500/45", "text-rose-200");
     els.feedbackIcon.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-rose-400"></i>`;
   } else {
-    els.feedbackBanner.classList.add("bg-sky-500/12", "border", "border-sky-500/30", "text-sky-200");
+    els.feedbackBanner.classList.add("bg-[#0D2136]/95", "border", "border-sky-500/45", "text-sky-200");
     els.feedbackIcon.innerHTML = `<i data-lucide="info" class="w-4 h-4 text-sky-400"></i>`;
   }
 
   els.feedbackText.textContent = message;
   renderIcons();
+
+  if (type === "success" || type === "info") {
+    feedbackToastTimer = setTimeout(() => {
+      clearFeedback();
+    }, 4500);
+  }
 }
 
 function clearFeedback() {
+  if (feedbackToastTimer) {
+    clearTimeout(feedbackToastTimer);
+    feedbackToastTimer = null;
+  }
   els.feedbackBanner.classList.add("hidden");
 }
 
@@ -407,10 +512,16 @@ function updateDiagnosticBar() {
     els.diagLocalIp.textContent = adapter.ipAddress;
     els.diagGateway.textContent = adapter.gateway || "Sin gateway";
     els.diagStatusDot.className = "w-2 h-2 rounded-full bg-teal-400";
+    if (els.pingPresetGwVal) {
+      els.pingPresetGwVal.textContent = adapter.gateway || "—";
+    }
   } else {
     els.diagLocalIp.textContent = "Sin conexión";
     els.diagGateway.textContent = "—";
     els.diagStatusDot.className = "w-2 h-2 rounded-full bg-amber-400";
+    if (els.pingPresetGwVal) {
+      els.pingPresetGwVal.textContent = "—";
+    }
   }
 }
 
@@ -727,7 +838,7 @@ function setupControls() {
   els.btnCopyDiag.addEventListener("click", async () => {
     const adapter = getSelectedAdapter() || state.adapters[0] || null;
     const lines = [
-      "=== Diagnóstico de Red — DataSolutions IT Tools v1.2.0 ===",
+      "=== Diagnóstico de Red — DataSolutions IT Tools v1.4.0 ===",
       `Sistema: ${state.platform || "Desconocido"}`,
       `Adaptador: ${adapter ? `${adapter.displayName} (${adapter.adapterType === "wifi" ? "Wi-Fi" : "Ethernet"})` : "Sin adaptador activo"}`,
       `Modo: ${adapter ? (adapter.isDhcp ? "DHCP" : "IP Fija") : "—"}`,
@@ -1558,6 +1669,1016 @@ function setupWifiScanner() {
 }
 
 // ============================================================================
+// Ping Monitor Module (v1.3.0)
+// ============================================================================
+function showPingFeedback(type, msg) {
+  els.pingFeedbackBanner.classList.remove(
+    "hidden",
+    "bg-rose-500/12",
+    "border",
+    "border-rose-500/30",
+    "text-rose-200",
+    "bg-emerald-500/12",
+    "border-emerald-500/30",
+    "text-emerald-200"
+  );
+  if (type === "success") {
+    els.pingFeedbackBanner.classList.add(
+      "bg-emerald-500/12",
+      "border",
+      "border-emerald-500/30",
+      "text-emerald-200"
+    );
+    els.pingFeedbackIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>`;
+  } else {
+    els.pingFeedbackBanner.classList.add(
+      "bg-rose-500/12",
+      "border",
+      "border-rose-500/30",
+      "text-rose-200"
+    );
+    els.pingFeedbackIcon.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-400"></i>`;
+  }
+  els.pingFeedbackText.textContent = msg;
+  els.pingFeedbackText.title = msg;
+  renderIcons();
+}
+
+function clearPingFeedback() {
+  els.pingFeedbackBanner.classList.add("hidden");
+}
+
+function formatMs(val) {
+  if (val == null) return "—";
+  if (val < 1) return "<1 ms";
+  return Number.isInteger(val) ? `${val} ms` : `${val.toFixed(1)} ms`;
+}
+
+function latencyColorClass(sample) {
+  if (sample.status !== "ok" || sample.latencyMs == null) return "text-rose-400";
+  if (sample.latencyMs < 50) return "text-emerald-300";
+  if (sample.latencyMs <= 150) return "text-amber-300";
+  return "text-rose-400";
+}
+
+function updatePingButtonUI() {
+  const running = state.ping.running;
+  els.pingTarget.disabled = running;
+  els.pingCount.disabled = running;
+  els.pingInterval.disabled = running;
+
+  if (running) {
+    els.btnPingToggle.className =
+      "inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-400 text-white shadow-md shadow-rose-950/40 transition-all cursor-pointer shrink-0";
+    els.btnPingToggle.innerHTML = `<i data-lucide="square" class="w-3.5 h-3.5"></i><span>Detener</span>`;
+    els.pingStatusPill.className =
+      "px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-teal-500/15 text-teal-300 border border-teal-500/30";
+    els.pingStatusPill.textContent = "Monitoreando...";
+  } else {
+    els.btnPingToggle.className =
+      "inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-teal-500 to-cyan-600 hover:from-teal-400 hover:to-cyan-500 text-slate-950 shadow-md shadow-teal-950/40 transition-all cursor-pointer shrink-0";
+    els.btnPingToggle.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Iniciar</span>`;
+    els.pingStatusPill.className =
+      "px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-slate-800 text-slate-400 border border-slate-700/80";
+    els.pingStatusPill.textContent = state.ping.samples.length > 0 ? "Finalizado" : "Listo";
+  }
+  renderIcons();
+}
+
+function updatePingStats() {
+  const all = state.ping.samples;
+  els.btnPingExport.disabled = all.length === 0;
+
+  if (all.length === 0) {
+    els.pingStatCurrent.textContent = "—";
+    els.pingStatCurrent.className = "font-mono text-base font-bold text-slate-200";
+    els.pingStatMinMax.textContent = "—";
+    els.pingStatJitter.textContent = "—";
+    els.pingStatLoss.textContent = "0.0%";
+    els.pingStatLoss.className = "font-mono text-base font-bold text-emerald-300";
+    els.pingStatCounts.textContent = "Env: 0 · Rec: 0 · Perd: 0";
+    return;
+  }
+
+  const last = all[all.length - 1];
+  if (last.status === "ok" && last.latencyMs != null) {
+    els.pingStatCurrent.textContent = formatMs(last.latencyMs);
+  } else {
+    els.pingStatCurrent.textContent = "Timeout";
+  }
+  els.pingStatCurrent.className = `font-mono text-base font-bold ${latencyColorClass(last)}`;
+
+  const okLatencies = all
+    .filter((s) => s.status === "ok" && s.latencyMs != null)
+    .map((s) => s.latencyMs);
+
+  const sent = all.length;
+  const received = okLatencies.length;
+  const lost = sent - received;
+  const lossPct = (lost / sent) * 100;
+
+  els.pingStatCounts.textContent = `Env: ${sent} · Rec: ${received} · Perd: ${lost}`;
+  els.pingStatLoss.textContent = `${lossPct.toFixed(1)}%`;
+  els.pingStatLoss.className = `font-mono text-base font-bold ${
+    lossPct === 0 ? "text-emerald-300" : lossPct < 10 ? "text-amber-300" : "text-rose-400"
+  }`;
+
+  if (okLatencies.length > 0) {
+    const min = Math.min(...okLatencies);
+    const max = Math.max(...okLatencies);
+    const avg = okLatencies.reduce((a, b) => a + b, 0) / okLatencies.length;
+    els.pingStatMinMax.textContent = `${min < 1 ? "<1" : min.toFixed(0)} / ${avg.toFixed(1)} / ${max < 1 ? "<1" : max.toFixed(0)} ms`;
+
+    if (okLatencies.length >= 2) {
+      let diffSum = 0;
+      for (let i = 1; i < okLatencies.length; i++) {
+        diffSum += Math.abs(okLatencies[i] - okLatencies[i - 1]);
+      }
+      const jitter = diffSum / (okLatencies.length - 1);
+      els.pingStatJitter.textContent = `${jitter.toFixed(1)} ms`;
+    } else {
+      els.pingStatJitter.textContent = "0.0 ms";
+    }
+  } else {
+    els.pingStatMinMax.textContent = "—";
+    els.pingStatJitter.textContent = "—";
+  }
+}
+
+function renderPingChart() {
+  const svg = els.pingChartSvg;
+  const W = 800;
+  const H = 112;
+  const padL = 42;
+  const padR = 12;
+  const padT = 12;
+  const padB = 14;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const recent = state.ping.samples.slice(-60);
+  const okVals = recent.filter((s) => s.status === "ok" && s.latencyMs != null).map((s) => s.latencyMs);
+  const rawMax = okVals.length > 0 ? Math.max(...okVals) : 50;
+  const maxY = Math.max(50, Math.ceil((rawMax * 1.2) / 10) * 10);
+
+  let html = `
+    <defs>
+      <linearGradient id="pingAreaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.02" />
+      </linearGradient>
+    </defs>
+  `;
+
+  // Horizontal grid lines (0, 50%, 100%)
+  const ticks = [0, Math.round(maxY / 2), maxY];
+  for (const val of ticks) {
+    const y = padT + plotH - (val / maxY) * plotH;
+    html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e293b" stroke-width="1" stroke-dasharray="${val === 0 ? "" : "3 3"}" />`;
+    html += `<text x="${padL - 6}" y="${(y + 3).toFixed(1)}" fill="#64748b" font-size="9.5" font-family="ui-monospace, monospace" text-anchor="end">${val}ms</text>`;
+  }
+
+  if (recent.length === 0) {
+    html += `<text x="${W / 2}" y="${H / 2 + 3}" fill="#475569" font-size="11" text-anchor="middle">Esperando paquetes...</text>`;
+    svg.innerHTML = html;
+    return;
+  }
+
+  const slotCount = Math.max(recent.length, 2);
+  const stepX = plotW / Math.max(slotCount - 1, 1);
+
+  // Build contiguous OK segments so timeouts visibly break the line
+  let segments = [];
+  let currentSeg = [];
+  recent.forEach((s, i) => {
+    const x = recent.length === 1 ? padL + plotW / 2 : padL + i * stepX;
+    if (s.status === "ok" && s.latencyMs != null) {
+      const clamped = Math.min(s.latencyMs, maxY);
+      const y = padT + plotH - (clamped / maxY) * plotH;
+      currentSeg.push({ x, y, sample: s });
+    } else {
+      if (currentSeg.length > 0) {
+        segments.push(currentSeg);
+        currentSeg = [];
+      }
+      // Red vertical timeout bar + top marker
+      html += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#f43f5e" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 2" />`;
+      html += `<circle cx="${x.toFixed(1)}" cy="${padT + 4}" r="3.2" fill="#f43f5e" />`;
+    }
+  });
+  if (currentSeg.length > 0) segments.push(currentSeg);
+
+  for (const seg of segments) {
+    if (seg.length >= 2) {
+      const pts = seg.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const areaPts = `${seg[0].x.toFixed(1)},${padT + plotH} ${pts} ${seg[seg.length - 1].x.toFixed(1)},${padT + plotH}`;
+      html += `<polygon points="${areaPts}" fill="url(#pingAreaGrad)" />`;
+      html += `<polyline points="${pts}" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />`;
+    }
+    for (const p of seg) {
+      const dotColor =
+        p.sample.latencyMs < 50 ? "#34d399" : p.sample.latencyMs <= 150 ? "#fbbf24" : "#fb7185";
+      html += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.8" fill="${dotColor}" stroke="#08101e" stroke-width="1" />`;
+    }
+  }
+
+  svg.innerHTML = html;
+}
+
+function appendPingLogRow(sample) {
+  els.pingEmptyState.classList.add("hidden");
+
+  const tr = document.createElement("tr");
+  tr.className = "hover:bg-slate-800/40 transition-colors";
+
+  const isOk = sample.status === "ok" && sample.latencyMs != null;
+  const latCls = latencyColorClass(sample);
+  const statusBadge = isOk
+    ? `<span class="port-badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">OK</span>`
+    : `<span class="port-badge bg-rose-500/15 text-rose-300 border border-rose-500/30">Timeout</span>`;
+
+  const destDisplay =
+    sample.resolvedIp && sample.resolvedIp !== sample.target
+      ? `${escapeHtml(sample.target)} <span class="text-slate-500">(${escapeHtml(sample.resolvedIp)})</span>`
+      : escapeHtml(sample.target);
+
+  tr.innerHTML = `
+    <td class="py-1.5 pl-4 pr-2 font-mono text-slate-400">#${sample.seq}</td>
+    <td class="py-1.5 px-2 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(sample.timeStr)}</td>
+    <td class="py-1.5 px-2 font-mono text-slate-200 truncate max-w-[240px]">${destDisplay}</td>
+    <td class="py-1.5 px-2 font-mono font-semibold ${latCls} whitespace-nowrap">${isOk ? formatMs(sample.latencyMs) : "—"}</td>
+    <td class="py-1.5 px-2 font-mono text-slate-400">${sample.ttl != null ? sample.ttl : "—"}</td>
+    <td class="py-1.5 pl-2 pr-4 text-right whitespace-nowrap">${statusBadge}</td>
+  `;
+
+  els.pingTableBody.appendChild(tr);
+
+  // Keep DOM snappy on very long continuous runs (max 500 rendered rows; full history kept for CSV/stats)
+  if (els.pingTableBody.children.length > 500) {
+    els.pingTableBody.removeChild(els.pingTableBody.firstChild);
+  }
+
+  // Auto-scroll to newest packet
+  els.pingLogScroll.scrollTop = els.pingLogScroll.scrollHeight;
+}
+
+function clearPingResults() {
+  clearPingFeedback();
+  state.ping.samples = [];
+  els.pingTableBody.innerHTML = "";
+  els.pingEmptyState.classList.remove("hidden");
+  updatePingStats();
+  renderPingChart();
+  if (!state.ping.running) {
+    els.pingStatusPill.textContent = "Listo";
+  }
+}
+
+async function togglePing() {
+  if (state.ping.running) {
+    try {
+      await invoke("stop_ping");
+      els.pingStatusPill.textContent = "Deteniendo...";
+    } catch (err) {
+      showPingFeedback("error", String(err));
+    }
+    return;
+  }
+
+  clearPingFeedback();
+  const target = els.pingTarget.value.trim();
+  if (!target) {
+    showPingFeedback("error", "Ingresá una IP o dominio de destino.");
+    return;
+  }
+
+  const countVal = Number(els.pingCount.value) || 0;
+  const intervalMs = Number(els.pingInterval.value) || 1000;
+
+  clearPingResults();
+  state.ping.running = true;
+  updatePingButtonUI();
+
+  try {
+    await invoke("start_ping", {
+      target,
+      count: countVal > 0 ? countVal : null,
+      intervalMs,
+    });
+  } catch (err) {
+    state.ping.running = false;
+    updatePingButtonUI();
+    showPingFeedback("error", String(err));
+  }
+}
+
+async function exportPingCsv() {
+  const rows = state.ping.samples;
+  if (rows.length === 0) return;
+
+  const csvCell = (val) => {
+    const str = String(val ?? "");
+    if (/[",\n\r]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const header = ["#", "Hora", "Destino", "IP Resuelta", "Latencia (ms)", "TTL", "Estado"];
+  const lines = [header.join(",")];
+  for (const s of rows) {
+    lines.push(
+      [
+        csvCell(s.seq),
+        csvCell(s.timeStr),
+        csvCell(s.target),
+        csvCell(s.resolvedIp || ""),
+        csvCell(s.latencyMs != null ? s.latencyMs : ""),
+        csvCell(s.ttl != null ? s.ttl : ""),
+        csvCell(s.status === "ok" ? "OK" : "Timeout"),
+      ].join(",")
+    );
+  }
+
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+  const safeTarget = (els.pingTarget.value.trim() || "destino").replace(/[^a-zA-Z0-9.-]/g, "_");
+  const filename = `ping-${safeTarget}-${stamp}.csv`;
+  const content = lines.join("\r\n");
+
+  clearPingFeedback();
+  els.btnPingExport.disabled = true;
+  try {
+    const savedPath = await invoke("save_csv_file", { filename, content });
+    if (savedPath) {
+      showPingFeedback("success", `CSV guardado en: ${savedPath}`);
+    }
+  } catch (err) {
+    showPingFeedback("error", `No se pudo exportar el CSV: ${err}`);
+  } finally {
+    els.btnPingExport.disabled = state.ping.samples.length === 0;
+  }
+}
+
+async function setupPingMonitor() {
+  renderPingChart();
+
+  els.btnPingToggle.addEventListener("click", togglePing);
+  els.btnPingClear.addEventListener("click", clearPingResults);
+  els.btnPingExport.addEventListener("click", exportPingCsv);
+
+  els.pingTarget.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!state.ping.running) togglePing();
+    }
+  });
+
+  els.pingPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (state.ping.running) return;
+      els.pingTarget.value = btn.dataset.target || "";
+      clearPingFeedback();
+    });
+  });
+
+  els.btnPingPresetGw.addEventListener("click", () => {
+    if (state.ping.running) return;
+    const adapter = getSelectedAdapter() || state.adapters[0] || null;
+    if (adapter && adapter.gateway) {
+      els.pingTarget.value = adapter.gateway;
+      clearPingFeedback();
+    } else {
+      showPingFeedback("error", "No se detectó una puerta de enlace (Gateway) activa.");
+    }
+  });
+
+  await listen("ping-sample", (event) => {
+    const s = event.payload;
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    const sample = { ...s, timeStr };
+    state.ping.samples.push(sample);
+    updatePingStats();
+    renderPingChart();
+    appendPingLogRow(sample);
+  });
+
+  await listen("ping-done", () => {
+    state.ping.running = false;
+    updatePingButtonUI();
+  });
+}
+
+// ============================================================================
+// Saved IP Profiles (Config. Red — v1.4.0)
+// ============================================================================
+const PROFILES_LS_KEY = "ds_it_tools_ip_profiles_v1";
+
+async function loadSavedProfiles() {
+  try {
+    const list = await invoke("load_ip_profiles");
+    if (Array.isArray(list) && list.length > 0) {
+      state.profiles = list;
+      localStorage.setItem(PROFILES_LS_KEY, JSON.stringify(list));
+      renderSavedProfiles();
+      return;
+    }
+  } catch {
+    // Fallback to localStorage below
+  }
+
+  try {
+    const raw = localStorage.getItem(PROFILES_LS_KEY);
+    state.profiles = raw ? JSON.parse(raw) : [];
+  } catch {
+    state.profiles = [];
+  }
+  renderSavedProfiles();
+}
+
+async function persistSavedProfiles() {
+  try {
+    localStorage.setItem(PROFILES_LS_KEY, JSON.stringify(state.profiles));
+  } catch {
+    // Ignore storage quota errors
+  }
+  try {
+    await invoke("save_ip_profiles", { profiles: state.profiles });
+  } catch (err) {
+    showFeedback("error", `No se pudo guardar el perfil en disco: ${err}`);
+  }
+}
+
+function renderSavedProfiles(selectedId = "") {
+  const sorted = [...state.profiles].sort((a, b) =>
+    (a.name || "").localeCompare(b.name || "", "es", { sensitivity: "base" })
+  );
+
+  els.selectSavedProfile.innerHTML = "";
+  const defaultOpt = document.createElement("option");
+  defaultOpt.value = "";
+  defaultOpt.textContent =
+    sorted.length === 0 ? "— Sin perfiles guardados —" : "— Seleccionar perfil —";
+  els.selectSavedProfile.appendChild(defaultOpt);
+
+  for (const prof of sorted) {
+    const opt = document.createElement("option");
+    opt.value = prof.id;
+    opt.textContent = `${prof.name} (${prof.ipAddress})`;
+    els.selectSavedProfile.appendChild(opt);
+  }
+
+  const stillValid = selectedId && sorted.some((p) => p.id === selectedId);
+  els.selectSavedProfile.value = stillValid ? selectedId : "";
+  els.btnProfileDelete.disabled = !els.selectSavedProfile.value;
+}
+
+function setupSavedProfiles() {
+  if (els.btnFeedbackClose) {
+    els.btnFeedbackClose.addEventListener("click", clearFeedback);
+  }
+
+  const closeInline = () => {
+    els.profileSaveInline.classList.add("hidden");
+    els.btnProfileNew.classList.remove("hidden");
+    els.inputProfileName.value = "";
+  };
+
+  els.btnProfileNew.addEventListener("click", () => {
+    els.btnProfileNew.classList.add("hidden");
+    els.profileSaveInline.classList.remove("hidden");
+    els.inputProfileName.value = "";
+    els.inputProfileName.focus();
+  });
+
+  els.btnProfileSaveCancel.addEventListener("click", closeInline);
+
+  const commitSave = async () => {
+    const name = els.inputProfileName.value.trim();
+    if (!name) {
+      els.inputProfileName.focus();
+      return;
+    }
+
+    const ip = getIpFromOctets();
+    if (!isValidIpv4(ip)) {
+      showFeedback("error", "Completá una dirección IP válida antes de guardar el perfil.");
+      return;
+    }
+    const mask = els.inputMask.value.trim() || "255.255.255.0";
+    if (!isValidSubnetMask(mask)) {
+      showFeedback("error", "La máscara de subred no es válida.");
+      return;
+    }
+
+    const newProfile = {
+      id: `p_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name,
+      ipAddress: ip,
+      subnetMask: mask,
+      gateway: els.inputGateway.value.trim(),
+      dnsPrimary: els.inputDns1.value.trim(),
+      dnsSecondary: els.inputDns2.value.trim(),
+    };
+
+    state.profiles.push(newProfile);
+    renderSavedProfiles(newProfile.id);
+    closeInline();
+    await persistSavedProfiles();
+    showFeedback("success", `Perfil "${name}" (${ip}) guardado correctamente.`);
+  };
+
+  els.btnProfileSaveConfirm.addEventListener("click", commitSave);
+  els.inputProfileName.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitSave();
+    } else if (e.key === "Escape") {
+      closeInline();
+    }
+  });
+
+  els.selectSavedProfile.addEventListener("change", () => {
+    const id = els.selectSavedProfile.value;
+    els.btnProfileDelete.disabled = !id;
+    if (!id) return;
+
+    const prof = state.profiles.find((p) => p.id === id);
+    if (!prof) return;
+
+    setMode("static");
+    setOctetsFromIp(prof.ipAddress);
+    els.inputMask.value = prof.subnetMask || "255.255.255.0";
+    els.inputMask.classList.remove("invalid");
+    els.inputGateway.value = prof.gateway || "";
+    els.inputGateway.classList.remove("invalid");
+    els.inputDns1.value = prof.dnsPrimary || "";
+    els.inputDns2.value = prof.dnsSecondary || "";
+    els.inputDns1.classList.remove("invalid");
+    els.inputDns2.classList.remove("invalid");
+    state.gatewayManuallyEdited = true;
+    showFeedback("info", `Perfil "${prof.name}" cargado. Presioná Aplicar configuración.`);
+  });
+
+  els.btnProfileDelete.addEventListener("click", async () => {
+    const id = els.selectSavedProfile.value;
+    if (!id) return;
+    const prof = state.profiles.find((p) => p.id === id);
+    state.profiles = state.profiles.filter((p) => p.id !== id);
+    renderSavedProfiles("");
+    await persistSavedProfiles();
+    if (prof) {
+      showFeedback("info", `Perfil "${prof.name}" eliminado.`);
+    }
+  });
+}
+
+// ============================================================================
+// Puertos / CCTV & Multi-Brand Discovery Module (v1.4.0)
+// ============================================================================
+const CCTV_PORT_PROFILES = {
+  cctv: "80, 443, 554, 8000, 8080, 8443, 8899, 34567, 37777",
+  it: "21, 22, 23, 53, 80, 443, 445, 3389, 5900, 8080, 8291",
+};
+
+const CCTV_PROTOCOL_BADGE = {
+  ONVIF: "bg-sky-500/15 text-sky-300 border border-sky-500/30",
+  Hikvision: "bg-orange-500/15 text-orange-300 border border-orange-500/30",
+  Dahua: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/30",
+  Puerto: "bg-teal-500/15 text-teal-300 border border-teal-500/30",
+};
+
+function showCctvFeedback(type, msg) {
+  els.cctvFeedbackBanner.classList.remove(
+    "hidden",
+    "bg-rose-500/12",
+    "border",
+    "border-rose-500/30",
+    "text-rose-200",
+    "bg-emerald-500/12",
+    "border-emerald-500/30",
+    "text-emerald-200"
+  );
+  if (type === "success") {
+    els.cctvFeedbackBanner.classList.add(
+      "bg-emerald-500/12",
+      "border",
+      "border-emerald-500/30",
+      "text-emerald-200"
+    );
+    els.cctvFeedbackIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>`;
+  } else {
+    els.cctvFeedbackBanner.classList.add(
+      "bg-rose-500/12",
+      "border",
+      "border-rose-500/30",
+      "text-rose-200"
+    );
+    els.cctvFeedbackIcon.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-400"></i>`;
+  }
+  els.cctvFeedbackText.textContent = msg;
+  els.cctvFeedbackText.title = msg;
+  renderIcons();
+}
+
+function clearCctvFeedback() {
+  els.cctvFeedbackBanner.classList.add("hidden");
+}
+
+function setCctvView(view) {
+  state.cctv.view = view;
+  const isDiscover = view === "discover";
+  els.btnCctvViewDiscover.classList.toggle("active", isDiscover);
+  els.btnCctvViewPorts.classList.toggle("active", !isDiscover);
+  els.cctvDiscoverControls.classList.toggle("hidden", !isDiscover);
+  els.cctvPortsControls.classList.toggle("hidden", isDiscover);
+  els.cctvDiscoverView.classList.toggle("hidden", !isDiscover);
+  els.cctvPortsView.classList.toggle("hidden", isDiscover);
+  updateCctvHeaderBar();
+}
+
+function updateCctvHeaderBar() {
+  const report = state.cctv.portReport;
+  const devices = state.cctv.devices;
+
+  els.cctvDiscoverBadge.textContent = String(devices.length);
+  els.cctvPortsBadge.textContent = report ? String(report.openCount) : "0";
+
+  if (state.cctv.view === "discover") {
+    els.btnCctvExport.disabled = devices.length === 0;
+    els.btnCctvOpenWeb.classList.add("hidden");
+    els.cctvSummaryText.textContent =
+      devices.length > 0
+        ? `${devices.length} ${devices.length === 1 ? "equipo CCTV detectado" : "equipos CCTV detectados"}`
+        : "Listo";
+  } else {
+    els.btnCctvExport.disabled = !report || report.results.length === 0;
+    if (report) {
+      const secs = (report.elapsedMs / 1000).toFixed(2);
+      els.cctvSummaryText.textContent = `${report.resolvedIp} · ${report.openCount}/${report.totalScanned} abiertos (${secs}s)`;
+      if (report.primaryWebUrl) {
+        els.btnCctvOpenWeb.classList.remove("hidden");
+        els.btnCctvOpenWeb.dataset.url = report.primaryWebUrl;
+        els.btnCctvOpenWeb.title = `Abrir ${report.primaryWebUrl}`;
+      } else {
+        els.btnCctvOpenWeb.classList.add("hidden");
+      }
+    } else {
+      els.cctvSummaryText.textContent = "Listo";
+      els.btnCctvOpenWeb.classList.add("hidden");
+    }
+  }
+}
+
+function renderCctvDiscoverTable() {
+  updateCctvHeaderBar();
+  const devices = state.cctv.devices;
+  if (devices.length === 0) {
+    els.cctvDiscoverBody.innerHTML = "";
+    els.cctvDiscoverEmpty.classList.remove("hidden");
+    return;
+  }
+
+  els.cctvDiscoverEmpty.classList.add("hidden");
+  const frag = document.createDocumentFragment();
+  for (const dev of devices) {
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-slate-800/40 transition-colors";
+
+    const protoBadges = (dev.protocols || [])
+      .map((p) => {
+        const cls = CCTV_PROTOCOL_BADGE[p] || "bg-slate-800 text-slate-300 border border-slate-700";
+        return `<span class="port-badge ${cls}">${escapeHtml(p)}</span>`;
+      })
+      .join("");
+
+    tr.innerHTML = `
+      <td class="py-2 pl-4 pr-2 font-mono font-semibold text-white whitespace-nowrap">${escapeHtml(dev.ip)}</td>
+      <td class="py-2 px-2 text-slate-200 max-w-[220px] truncate" title="${escapeHtml(dev.brandModel || "")}">
+        ${escapeHtml(dev.brandModel || "Cámara / NVR")}
+      </td>
+      <td class="py-2 px-2">
+        <div class="flex flex-wrap gap-1">${protoBadges}</div>
+      </td>
+      <td class="py-2 px-2 font-mono text-[11px] text-slate-300 whitespace-nowrap">
+        ${dev.mac ? escapeHtml(dev.mac) : '<span class="text-slate-600">—</span>'}
+      </td>
+      <td class="py-2 px-2 font-mono text-teal-300 whitespace-nowrap">${dev.webPort || 80}</td>
+      <td class="py-2 pl-2 pr-4 text-right whitespace-nowrap">
+        <div class="inline-flex items-center justify-end gap-1">
+          <button type="button" class="row-action-btn web-btn" data-open-url="${escapeHtml(dev.webUrl)}" title="Abrir ${escapeHtml(dev.webUrl)}">
+            <i data-lucide="globe" class="w-3 h-3"></i>
+            <span>Abrir Web</span>
+          </button>
+          <button type="button" class="row-action-btn" data-copy="${escapeHtml(dev.ip)}" title="Copiar IP">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span>IP</span>
+          </button>
+          <button type="button" class="row-action-btn" data-scan-cam-ip="${escapeHtml(dev.ip)}" title="Ver puertos CCTV de ${escapeHtml(dev.ip)}">
+            <i data-lucide="radar" class="w-3 h-3 text-teal-400"></i>
+            <span>Ver puertos</span>
+          </button>
+        </div>
+      </td>
+    `;
+    frag.appendChild(tr);
+  }
+  els.cctvDiscoverBody.innerHTML = "";
+  els.cctvDiscoverBody.appendChild(frag);
+  renderIcons();
+}
+
+function renderCctvPortsTable() {
+  updateCctvHeaderBar();
+  const report = state.cctv.portReport;
+  if (!report) {
+    els.cctvPortsBody.innerHTML = "";
+    els.cctvPortsEmpty.classList.remove("hidden");
+    return;
+  }
+
+  const rows = state.cctv.openOnly
+    ? report.results.filter((r) => r.open)
+    : report.results;
+
+  if (rows.length === 0) {
+    els.cctvPortsBody.innerHTML = "";
+    els.cctvPortsEmpty.classList.remove("hidden");
+    els.cctvPortsEmptyTitle.textContent = `No se encontraron puertos abiertos en ${report.resolvedIp}`;
+    els.cctvPortsEmptySub.textContent =
+      "Destildá 'Solo abiertos' para ver el detalle completo o probá otro perfil de puertos.";
+    return;
+  }
+
+  els.cctvPortsEmpty.classList.add("hidden");
+  const frag = document.createDocumentFragment();
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    tr.className = "hover:bg-slate-800/40 transition-colors";
+    const statusBadge = r.open
+      ? `<span class="port-badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Abierto</span>`
+      : `<span class="port-badge bg-slate-800 text-slate-500 border border-slate-700/70">Cerrado</span>`;
+
+    tr.innerHTML = `
+      <td class="py-2 pl-4 pr-2 font-mono font-semibold ${r.open ? "text-white" : "text-slate-500"}">${r.port}</td>
+      <td class="py-2 px-2">${statusBadge}</td>
+      <td class="py-2 px-2 font-mono text-[11px] ${r.open ? "text-teal-300" : "text-slate-600"}">
+        ${r.latencyMs != null ? `${r.latencyMs} ms` : "—"}
+      </td>
+      <td class="py-2 px-2 ${r.open ? "text-slate-200" : "text-slate-500"}">${escapeHtml(r.service)}</td>
+      <td class="py-2 pl-2 pr-4 text-right whitespace-nowrap">
+        ${
+          r.open && r.webUrl
+            ? `<button type="button" class="row-action-btn web-btn" data-open-url="${escapeHtml(r.webUrl)}" title="Abrir ${escapeHtml(r.webUrl)}">
+                 <i data-lucide="globe" class="w-3 h-3"></i>
+                 <span>Abrir login Web</span>
+               </button>`
+            : '<span class="text-slate-600">—</span>'
+        }
+      </td>
+    `;
+    frag.appendChild(tr);
+  }
+  els.cctvPortsBody.innerHTML = "";
+  els.cctvPortsBody.appendChild(frag);
+  renderIcons();
+}
+
+async function runCctvDiscovery() {
+  if (state.cctv.discovering) return;
+  clearCctvFeedback();
+  setCctvView("discover");
+
+  const includeSubnetSweep = els.cctvIncludeSweep.checked;
+  state.cctv.discovering = true;
+  els.btnCctvDiscover.disabled = true;
+  els.cctvIncludeSweep.disabled = true;
+  els.cctvDiscoverIcon.classList.add("animate-spin");
+  els.cctvDiscoverLabel.textContent = "Buscando cámaras...";
+  els.cctvSummaryText.textContent = includeSubnetSweep
+    ? "ONVIF + SADP + Dahua + subred..."
+    : "ONVIF + SADP + Dahua...";
+
+  try {
+    const devices = await invoke("discover_cctv_devices", { includeSubnetSweep });
+    state.cctv.devices = Array.isArray(devices) ? devices : [];
+    if (state.cctv.devices.length === 0) {
+      els.cctvDiscoverEmptyTitle.textContent = "No se detectaron cámaras ni NVRs en la red";
+      els.cctvDiscoverEmptySub.textContent =
+        "Verificá la conexión física o activá 'Incluir barrido de subred actual' para detectar equipos por puerto.";
+    }
+    renderCctvDiscoverTable();
+  } catch (err) {
+    showCctvFeedback("error", String(err));
+  } finally {
+    state.cctv.discovering = false;
+    els.btnCctvDiscover.disabled = false;
+    els.cctvIncludeSweep.disabled = false;
+    els.cctvDiscoverIcon.classList.remove("animate-spin");
+    els.cctvDiscoverLabel.textContent = "Buscar cámaras en la red";
+  }
+}
+
+async function runCctvPortScan() {
+  if (state.cctv.scanningPorts) return;
+  clearCctvFeedback();
+
+  const target = els.cctvTarget.value.trim();
+  if (!target) {
+    showCctvFeedback("error", "Ingresá una IP o hostname destino (ej. 192.168.1.64).");
+    return;
+  }
+
+  const profileKey = els.cctvProfile.value;
+  const portsSpec =
+    profileKey === "custom"
+      ? els.cctvCustomPorts.value.trim()
+      : CCTV_PORT_PROFILES[profileKey] || CCTV_PORT_PROFILES.cctv;
+
+  if (!portsSpec) {
+    showCctvFeedback("error", "Ingresá los puertos personalizados (ej. 80, 81, 8000-8010).");
+    return;
+  }
+
+  setCctvView("ports");
+  state.cctv.scanningPorts = true;
+  els.btnCctvScan.disabled = true;
+  els.cctvScanLabel.textContent = "Escaneando...";
+  els.cctvSummaryText.textContent = `Escaneando ${target}...`;
+
+  try {
+    const report = await invoke("scan_host_ports", { target, portsSpec });
+    state.cctv.portReport = report;
+    renderCctvPortsTable();
+  } catch (err) {
+    showCctvFeedback("error", String(err));
+  } finally {
+    state.cctv.scanningPorts = false;
+    els.btnCctvScan.disabled = false;
+    els.cctvScanLabel.textContent = "Escanear puertos";
+  }
+}
+
+async function exportCctvCsv() {
+  const csvCell = (val) => {
+    const str = String(val ?? "");
+    if (/[",\n\r]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
+    return str;
+  };
+
+  const now = new Date();
+  const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+
+  let filename = "";
+  let lines = [];
+
+  if (state.cctv.view === "discover") {
+    const devices = state.cctv.devices;
+    if (devices.length === 0) return;
+    filename = `camaras-cctv-${stamp}.csv`;
+    lines.push(["IP", "Marca / Modelo", "Protocolos", "MAC", "Puerto Web", "URL Web", "XAddr"].join(","));
+    for (const d of devices) {
+      lines.push(
+        [
+          csvCell(d.ip),
+          csvCell(d.brandModel),
+          csvCell((d.protocols || []).join(" / ")),
+          csvCell(d.mac || ""),
+          csvCell(d.webPort || 80),
+          csvCell(d.webUrl),
+          csvCell(d.xaddr || ""),
+        ].join(",")
+      );
+    }
+  } else {
+    const report = state.cctv.portReport;
+    if (!report || report.results.length === 0) return;
+    const safeTarget = report.resolvedIp.replace(/[^a-zA-Z0-9.-]/g, "_");
+    filename = `puertos-${safeTarget}-${stamp}.csv`;
+    lines.push(["Destino", "IP", "Puerto", "Estado", "Latencia (ms)", "Servicio", "URL Web"].join(","));
+    for (const r of report.results) {
+      lines.push(
+        [
+          csvCell(report.target),
+          csvCell(report.resolvedIp),
+          csvCell(r.port),
+          csvCell(r.open ? "Abierto" : "Cerrado"),
+          csvCell(r.latencyMs ?? ""),
+          csvCell(r.service),
+          csvCell(r.webUrl || ""),
+        ].join(",")
+      );
+    }
+  }
+
+  clearCctvFeedback();
+  els.btnCctvExport.disabled = true;
+  try {
+    const savedPath = await invoke("save_csv_file", {
+      filename,
+      content: lines.join("\r\n"),
+    });
+    if (savedPath) {
+      showCctvFeedback("success", `CSV guardado en: ${savedPath}`);
+    }
+  } catch (err) {
+    showCctvFeedback("error", `No se pudo exportar el CSV: ${err}`);
+  } finally {
+    updateCctvHeaderBar();
+  }
+}
+
+function setupCctvModule() {
+  setCctvView("discover");
+
+  els.cctvProfile.addEventListener("change", () => {
+    const isCustom = els.cctvProfile.value === "custom";
+    els.cctvCustomPorts.classList.toggle("hidden", !isCustom);
+    if (isCustom) els.cctvCustomPorts.focus();
+  });
+
+  els.cctvTarget.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runCctvPortScan();
+    }
+  });
+
+  els.cctvCustomPorts.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      runCctvPortScan();
+    }
+  });
+
+  els.btnCctvDiscover.addEventListener("click", runCctvDiscovery);
+  els.btnCctvScan.addEventListener("click", runCctvPortScan);
+  els.btnCctvExport.addEventListener("click", exportCctvCsv);
+
+  els.btnCctvViewDiscover.addEventListener("click", () => setCctvView("discover"));
+  els.btnCctvViewPorts.addEventListener("click", () => setCctvView("ports"));
+
+  els.cctvOpenOnly.addEventListener("change", () => {
+    state.cctv.openOnly = els.cctvOpenOnly.checked;
+    renderCctvPortsTable();
+  });
+
+  els.btnCctvOpenWeb.addEventListener("click", async () => {
+    const url = els.btnCctvOpenWeb.dataset.url;
+    if (!url) return;
+    try {
+      await invoke("open_external_url", { url });
+    } catch (err) {
+      showCctvFeedback("error", `No se pudo abrir ${url}: ${err}`);
+    }
+  });
+
+  const handleRowActions = async (e) => {
+    const webBtn = e.target.closest("[data-open-url]");
+    if (webBtn) {
+      const url = webBtn.getAttribute("data-open-url");
+      try {
+        await invoke("open_external_url", { url });
+      } catch (err) {
+        showCctvFeedback("error", `No se pudo abrir ${url}: ${err}`);
+      }
+      return;
+    }
+
+    const copyBtn = e.target.closest("[data-copy]");
+    if (copyBtn) {
+      const val = copyBtn.getAttribute("data-copy");
+      try {
+        await navigator.clipboard.writeText(val);
+        const origHtml = copyBtn.innerHTML;
+        copyBtn.innerHTML = `<i data-lucide="check" class="w-3 h-3 text-emerald-400"></i><span>OK</span>`;
+        renderIcons();
+        setTimeout(() => {
+          copyBtn.innerHTML = origHtml;
+          renderIcons();
+        }, 1200);
+      } catch {
+        showCctvFeedback("error", "No se pudo copiar al portapapeles.");
+      }
+      return;
+    }
+
+    const scanCamBtn = e.target.closest("[data-scan-cam-ip]");
+    if (scanCamBtn) {
+      const ip = scanCamBtn.getAttribute("data-scan-cam-ip");
+      els.cctvTarget.value = ip;
+      els.cctvProfile.value = "cctv";
+      els.cctvCustomPorts.classList.add("hidden");
+      runCctvPortScan();
+    }
+  };
+
+  els.cctvDiscoverBody.addEventListener("click", handleRowActions);
+  els.cctvPortsBody.addEventListener("click", handleRowActions);
+}
+
+// ============================================================================
 // Bootstrap
 // ============================================================================
 async function init() {
@@ -1565,8 +2686,12 @@ async function init() {
   setupTabs();
   setupOctetInputs();
   setupControls();
+  setupSavedProfiles();
+  await loadSavedProfiles();
   await setupScanner();
   setupWifiScanner();
+  await setupPingMonitor();
+  setupCctvModule();
 
   try {
     state.platform = await invoke("get_platform_info");
