@@ -263,6 +263,14 @@ const els = {
   cctvPortsEmpty: document.getElementById("cctv-ports-empty"),
   cctvPortsEmptyTitle: document.getElementById("cctv-ports-empty-title"),
   cctvPortsEmptySub: document.getElementById("cctv-ports-empty-sub"),
+
+  // Updater
+  btnCheckUpdates: document.getElementById("btn-check-updates"),
+  btnCheckUpdatesFooter: document.getElementById("btn-check-updates-footer"),
+  updatePill: document.getElementById("update-pill"),
+  updatePillText: document.getElementById("update-pill-text"),
+  btnUpdateDownload: document.getElementById("btn-update-download"),
+  btnUpdateDismiss: document.getElementById("btn-update-dismiss"),
 };
 
 function renderIcons() {
@@ -838,7 +846,7 @@ function setupControls() {
   els.btnCopyDiag.addEventListener("click", async () => {
     const adapter = getSelectedAdapter() || state.adapters[0] || null;
     const lines = [
-      "=== Diagnóstico de Red — DataSolutions IT Tools v1.4.0 ===",
+      "=== Diagnóstico de Red — DataSolutions IT Tools v1.4.1 ===",
       `Sistema: ${state.platform || "Desconocido"}`,
       `Adaptador: ${adapter ? `${adapter.displayName} (${adapter.adapterType === "wifi" ? "Wi-Fi" : "Ethernet"})` : "Sin adaptador activo"}`,
       `Modo: ${adapter ? (adapter.isDhcp ? "DHCP" : "IP Fija") : "—"}`,
@@ -2679,6 +2687,74 @@ function setupCctvModule() {
 }
 
 // ============================================================================
+// GitHub Releases Update Checker (v1.4.1)
+// ============================================================================
+let checkingUpdates = false;
+let latestReleaseUrl =
+  "https://github.com/mdiazlar-debug/DataSolutions-IT-Tools/releases/latest";
+
+function showUpdatePill(latestVersion, releaseUrl) {
+  latestReleaseUrl = releaseUrl || latestReleaseUrl;
+  els.updatePillText.textContent = `Nueva v${latestVersion} disponible`;
+  els.updatePill.classList.remove("hidden");
+}
+
+async function checkForUpdates(silent = false) {
+  if (checkingUpdates) return;
+  checkingUpdates = true;
+  if (!silent) {
+    els.btnCheckUpdates.textContent = "Buscando...";
+  }
+
+  try {
+    const info = await invoke("check_for_updates");
+    if (info && info.hasUpdate) {
+      showUpdatePill(info.latestVersion, info.releaseUrl);
+      if (!silent) {
+        showFeedback("success", `Nueva versión v${info.latestVersion} disponible en GitHub Releases.`);
+      }
+    } else if (!silent) {
+      const ver = info?.currentVersion || "1.4.1";
+      showFeedback("info", `Estás usando la última versión (v${ver}).`);
+    }
+  } catch (err) {
+    if (!silent) {
+      showFeedback("error", String(err));
+    }
+  } finally {
+    checkingUpdates = false;
+    els.btnCheckUpdates.textContent = "v1.4.1";
+  }
+}
+
+function setupUpdater() {
+  els.btnCheckUpdates.addEventListener("click", () => checkForUpdates(false));
+  if (els.btnCheckUpdatesFooter) {
+    els.btnCheckUpdatesFooter.addEventListener("click", () => checkForUpdates(false));
+  }
+
+  els.btnUpdateDownload.addEventListener("click", async () => {
+    try {
+      await invoke("open_external_url", { url: latestReleaseUrl });
+    } catch (err) {
+      showFeedback("error", `No se pudo abrir la página de descarga: ${err}`);
+    }
+  });
+
+  els.btnUpdateDismiss.addEventListener("click", () => {
+    els.updatePill.classList.add("hidden");
+  });
+
+  // Dev preview helper to test the update chip visually from DevTools
+  window.__previewUpdate = (
+    version = "1.5.0",
+    url = "https://github.com/mdiazlar-debug/DataSolutions-IT-Tools/releases/latest"
+  ) => {
+    showUpdatePill(version, url);
+  };
+}
+
+// ============================================================================
 // Bootstrap
 // ============================================================================
 async function init() {
@@ -2692,6 +2768,7 @@ async function init() {
   setupWifiScanner();
   await setupPingMonitor();
   setupCctvModule();
+  setupUpdater();
 
   try {
     state.platform = await invoke("get_platform_info");
@@ -2699,9 +2776,10 @@ async function init() {
     state.platform = "";
   }
 
-  // Load adapters and public IP concurrently (non-blocking)
+  // Load adapters, public IP, and update check concurrently (non-blocking)
   loadAdapters(false);
   loadPublicIp();
+  checkForUpdates(true);
 }
 
 init();

@@ -4,9 +4,11 @@ Aplicación de escritorio multiplataforma para técnicos IT y soporte de redes, 
 
 ---
 
-## Características de la v1.4.0
+## Características de la v1.4.1
 
-- **Puertos / CCTV y Descubrimiento ONVIF (Nuevo en v1.4.0):**
+- **Verificador de actualizaciones integrado (Nuevo en v1.4.1):**
+  - Chequeo liviano y no bloqueante contra GitHub Releases al iniciar la app y de forma manual haciendo clic en el badge de versión, con aviso discreto y acceso directo a la descarga.
+- **Puertos / CCTV y Descubrimiento Multimarca (v1.4):**
   - Escáner TCP concurrente por perfiles (**CCTV / Cámaras**, **IT / Redes** y **Personalizado** con rangos) con identificación de servicio/marca probable (Hikvision, Dahua, XMEye, RTSP, ONVIF, MikroTik, RDP, VNC, Web).
   - Descubrimiento automático de cámaras IP y NVRs compatibles con **ONVIF (WS-Discovery multicast `239.255.255.250:3702`)** con extracción de IP, puerto, XAddr y fabricante/modelo.
   - Botón directo **Abrir login Web** (`http://` / `https://`) tanto desde el escáner de puertos como desde la lista de cámaras ONVIF, más exportación a CSV.

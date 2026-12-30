@@ -1,7 +1,7 @@
 {
   "name": "datasolutions-it-tools",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Suite de herramientas IT multiplataforma de DataSolutions",
   "license": "GPL-3.0-only",
   "type": "module",

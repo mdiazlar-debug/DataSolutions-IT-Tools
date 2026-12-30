@@ -3,6 +3,7 @@ mod network;
 mod oui;
 mod ping;
 mod scanner;
+mod updater;
 mod wifi;
 
 use cctv::{CctvDevice, PortScanReport};
@@ -11,6 +12,7 @@ use ping::PingState;
 use scanner::{ScanStarted, ScanState};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
+use updater::UpdateInfo;
 use wifi::WifiNetwork;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -194,6 +196,11 @@ async fn discover_cctv_devices(include_subnet_sweep: bool) -> Result<Vec<CctvDev
     cctv::discover_cctv_devices(include_subnet_sweep).await
 }
 
+#[tauri::command]
+async fn check_for_updates() -> Result<UpdateInfo, String> {
+    updater::check_for_updates().await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -214,7 +221,8 @@ pub fn run() {
             load_ip_profiles,
             save_ip_profiles,
             scan_host_ports,
-            discover_cctv_devices
+            discover_cctv_devices,
+            check_for_updates
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar DataSolutions IT Tools");

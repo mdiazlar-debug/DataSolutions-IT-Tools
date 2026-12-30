@@ -1,8 +1,9 @@
 use crate::network;
 use crate::oui;
 use serde::{Deserialize, Serialize};
+use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 use std::collections::{BTreeSet, HashMap};
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, SocketAddrV4, UdpSocket};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::net::TcpStream;
@@ -543,31 +544,83 @@ fn parse_onvif_response(xml: &str, sender_ip: IpAddr) -> Option<PartialDevice> {
 }
 
 // ============================================================================
-// 2) Hikvision SADP Discovery (UDP 239.255.255.250:37020)
+// 2) Hikvision SADP Discovery (UDP 239.255.255.250:37020 — Layer-2 Cross-Subnet)
 // ============================================================================
 fn discover_hikvision_sadp(bind_ips: &[Ipv4Addr]) -> Vec<PartialDevice> {
-    let multicast_dest: SocketAddr = "239.255.255.250:37020".parse().unwrap();
-    let broadcast_dest: SocketAddr = "255.255.255.255:37020".parse().unwrap();
+    let multicast_ip = Ipv4Addr::new(239, 255, 255, 250);
+    let multicast_dest: SocketAddr = SocketAddr::V4(SocketAddrV4::new(multicast_ip, 37020));
+    let broadcast_dest: SocketAddr =
+        SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::BROADCAST, 37020));
     let probe = r#"<?xml version="1.0" encoding="utf-8"?><Probe><Uuid>DS-IT-TOOLS-SADP-1400</Uuid><Types>inquiry</Types></Probe>"#;
 
-    let mut sockets = Vec::new();
-    for &bind_ip in bind_ips {
-        if let Ok(sock) = UdpSocket::bind(SocketAddr::new(IpAddr::V4(bind_ip), 0)) {
-            let _ = sock.set_broadcast(true);
-            let _ = sock.set_multicast_ttl_v4(2);
-            let _ = sock.set_read_timeout(Some(Duration::from_millis(100)));
-            let _ = sock.send_to(probe.as_bytes(), multicast_dest);
-            let _ = sock.send_to(probe.as_bytes(), broadcast_dest);
-            sockets.push(sock);
+    let mut listen_sockets: Vec<UdpSocket> = Vec::new();
+
+    // 1) Primary multicast listener bound to 0.0.0.0:37020 with SO_REUSEADDR
+    //    (falls back to ephemeral port 0 if 37020 is exclusively occupied).
+    //    Hikvision cameras on different subnets (e.g. 192.0.0.64) reply back via
+    //    multicast to 239.255.255.250:37020, so joining the group on every active
+    //    physical NIC is essential for cross-subnet Layer-2 discovery.
+    if let Ok(s2) = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP)) {
+        let _ = s2.set_reuse_address(true);
+        let _ = s2.set_broadcast(true);
+        let _ = s2.set_multicast_ttl_v4(4);
+        let _ = s2.set_multicast_loop_v4(false);
+
+        let bind_37020 = SockAddr::from(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 37020));
+        let bound = s2.bind(&bind_37020).is_ok()
+            || s2
+                .bind(&SockAddr::from(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 0)))
+                .is_ok();
+
+        if bound {
+            for &iface_ip in bind_ips {
+                let _ = s2.join_multicast_v4(&multicast_ip, &iface_ip);
+            }
+            let udp: UdpSocket = s2.into();
+            let _ = udp.set_read_timeout(Some(Duration::from_millis(100)));
+
+            // Send multicast probe out of each physical interface from port 37020
+            for &iface_ip in bind_ips {
+                if !iface_ip.is_unspecified() {
+                    let s2_ref = socket2::SockRef::from(&udp);
+                    let _ = s2_ref.set_multicast_if_v4(&iface_ip);
+                }
+                let _ = udp.send_to(probe.as_bytes(), multicast_dest);
+            }
+            listen_sockets.push(udp);
+        }
+    }
+
+    // 2) Per-interface sockets for directed broadcast (255.255.255.255:37020) and
+    //    multicast on each active physical NIC (handles unicast replies & multi-NIC routing).
+    for &iface_ip in bind_ips {
+        if let Ok(s2) = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP)) {
+            let _ = s2.set_reuse_address(true);
+            let _ = s2.set_broadcast(true);
+            let _ = s2.set_multicast_ttl_v4(4);
+            let _ = s2.set_multicast_loop_v4(false);
+            if !iface_ip.is_unspecified() {
+                let _ = s2.set_multicast_if_v4(&iface_ip);
+            }
+            if s2
+                .bind(&SockAddr::from(SocketAddrV4::new(iface_ip, 0)))
+                .is_ok()
+            {
+                let udp: UdpSocket = s2.into();
+                let _ = udp.set_read_timeout(Some(Duration::from_millis(80)));
+                let _ = udp.send_to(probe.as_bytes(), multicast_dest);
+                let _ = udp.send_to(probe.as_bytes(), broadcast_dest);
+                listen_sockets.push(udp);
+            }
         }
     }
 
     let mut results = Vec::new();
-    let deadline = Instant::now() + Duration::from_millis(2400);
+    let deadline = Instant::now() + Duration::from_millis(2500);
     let mut buf = [0u8; 8192];
 
     while Instant::now() < deadline {
-        for sock in &sockets {
+        for sock in &listen_sockets {
             while let Ok((len, src)) = sock.recv_from(&mut buf) {
                 let xml = String::from_utf8_lossy(&buf[..len]);
                 if let Some(dev) = parse_sadp_response(&xml, src.ip()) {
